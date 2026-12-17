@@ -1,0 +1,19 @@
+{
+  "name": "AO Útil - Utilidade Pública Angola",
+  "short_name": "AO Útil",
+  "description": "Farmácias de turno, documentos, preços da cesta básica e alertas locais para Angola. Funciona offline.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f8f6",
+  "theme_color": "#0d5c2e",
+  "orientation": "portrait-primary",
+  "lang": "pt",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230d5c2e' width='100' height='100' rx='20'/><text y='.9em' x='50%' text-anchor='middle' font-size='60'>🇦🇴</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
