@@ -55,13 +55,23 @@ body {
   flex: 1;
 }
 
+..brand-box {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  flex: 1;
+  height: 54px;
+}
+
 .brand-logo {
-  height: 48px;
-  max-width: 215px;
+  height: 85px;
   width: auto;
-  object-fit: cover;
-  object-position: left center;
+  transform: scale(1.25);
+  transform-origin: left center;
+  object-fit: contain;
   display: block;
+}
+
 }
 
 .provincia-select {
