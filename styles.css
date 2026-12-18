@@ -3,14 +3,14 @@
   --surface: #ffffff;
   --text: #1a1a1a;
   --text-sec: #4a4a4a;
-  --accent: #0d5c2e;
-  --accent-light: #e8f5e9;
+  --accent: #0F5132;
+  --accent-light: #e6f4ea;
   --border: #e0e0e0;
   --danger: #b71c1c;
   --shadow: 0 1px 3px rgba(0,0,0,0.08);
   --radius: 12px;
   --nav-h: 64px;
-  --top-h: 56px;
+  --top-h: 60px;
 }
 
 * {
@@ -43,13 +43,14 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  height: var(--top-h);
+  min-height: var(--top-h);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px;
+  padding: 8px 12px;
+  gap: 8px;
   box-shadow: var(--shadow);
 }
 
@@ -57,28 +58,46 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .brand .logo {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .brand h1 {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
-#municipio {
-  font-size: 0.9rem;
-  padding: 6px 10px;
+.brand .subtitle {
+  font-size: 0.68rem;
+  color: var(--text-sec);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#provincia {
+  font-size: 0.82rem;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);
-  max-width: 130px;
+  max-width: 140px;
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 /* Main content */
@@ -209,6 +228,10 @@ main {
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .report .info {
@@ -221,11 +244,24 @@ main {
   justify-content: space-between;
   align-items: center;
   margin-top: 4px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .report .time {
   font-size: 0.78rem;
   color: #777;
+}
+
+.badge-verified {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  letter-spacing: 0.01em;
 }
 
 .btn-confirm {
@@ -237,6 +273,7 @@ main {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-confirm:active,
@@ -258,7 +295,7 @@ main {
   border: none;
   font-size: 1.8rem;
   line-height: 1;
-  box-shadow: 0 4px 12px rgba(13, 92, 46, 0.35);
+  box-shadow: 0 4px 12px rgba(15, 81, 50, 0.35);
   cursor: pointer;
   z-index: 50;
   display: flex;
@@ -406,6 +443,7 @@ main {
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid #f0f0f0;
+  gap: 10px;
 }
 
 .contact-item:last-child {
@@ -414,6 +452,7 @@ main {
 
 .contact-info {
   flex: 1;
+  min-width: 0;
 }
 
 .contact-info strong {
@@ -436,6 +475,7 @@ main {
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Modal */
@@ -460,13 +500,13 @@ main {
   max-width: 480px;
   border-radius: 16px 16px 0 0;
   padding: 20px 16px 32px;
-  max-height: 85vh;
+  max-height: 90vh;
   overflow-y: auto;
 }
 
 .modal-content h2 {
   font-size: 1.2rem;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   color: var(--accent);
 }
 
@@ -475,6 +515,30 @@ main {
   font-weight: 600;
   color: var(--text-sec);
   margin: 14px 0 8px;
+}
+
+.modal-prov {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 8px 12px;
+  background: var(--accent-light);
+  border-radius: 8px;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+
+.modal-input:focus {
+  border-color: var(--accent);
 }
 
 .chip-group {
@@ -488,7 +552,7 @@ main {
   border: 1px solid var(--border);
   border-radius: 20px;
   padding: 8px 14px;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   cursor: pointer;
   color: var(--text);
 }
@@ -531,12 +595,14 @@ main {
 /* Empty state */
 .empty {
   text-align: center;
-  padding: 32px 16px;
+  padding: 40px 20px;
   color: var(--text-sec);
   font-size: 0.95rem;
+  line-height: 1.5;
 }
 
-/* Utility */
-.hidden {
-  display: none !important;
+.empty strong {
+  color: var(--text);
+  display: block;
+  margin-bottom: 6px;
 }

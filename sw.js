@@ -1,4 +1,4 @@
-const CACHE = 'ao-util-v1';
+const CACHE = 'facilitangola-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,6 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.match(e.request).then((cached) => {
       return cached || fetch(e.request).then((res) => {
-        // Cache new GET requests for same origin
         if (e.request.method === 'GET' && res.ok && e.request.url.startsWith(self.location.origin)) {
           const clone = res.clone();
           caches.open(CACHE).then((cache) => cache.put(e.request, clone));

@@ -3,26 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0d5c2e">
-  <meta name="description" content="Utilidade pública minimalista para Angola - Farmácias, documentos, preços e alertas locais">
+  <meta name="theme-color" content="#0F5132">
+  <meta name="description" content="FacilitAngola — Utilidade pública e serviços essenciais. Farmácias, documentos, preços e alertas locais. Funciona offline.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇦🇴</text></svg>">
-  <title>AO Útil</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230F5132' width='100' height='100' rx='18'/><text y='.9em' x='50%' text-anchor='middle' font-size='55'>🇦🇴</text></svg>">
+  <title>FacilitAngola</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="top-bar">
     <div class="brand">
-      <span class="logo">🇦🇴</span>
-      <h1>AO Útil</h1>
+      <span class="logo" aria-hidden="true">🇦🇴</span>
+      <div class="brand-text">
+        <h1>FacilitAngola</h1>
+        <span class="subtitle">Utilidade pública e serviços essenciais</span>
+      </div>
     </div>
-    <select id="municipio" aria-label="Selecionar município">
-      <option value="lobito">Lobito</option>
+    <select id="provincia" aria-label="Selecionar província">
+      <option value="bengo">Bengo</option>
       <option value="benguela">Benguela</option>
-      <option value="luanda">Luanda</option>
+      <option value="bie">Bié</option>
+      <option value="cabinda">Cabinda</option>
+      <option value="cuando">Cuando</option>
+      <option value="cubango">Cubango</option>
+      <option value="cuanza-norte">Cuanza Norte</option>
+      <option value="cuanza-sul">Cuanza Sul</option>
+      <option value="cunene">Cunene</option>
       <option value="huambo">Huambo</option>
+      <option value="huila">Huíla</option>
+      <option value="icolo-e-bengo">Icolo e Bengo</option>
+      <option value="luanda" selected>Luanda</option>
+      <option value="lunda-norte">Lunda Norte</option>
+      <option value="lunda-sul">Lunda Sul</option>
+      <option value="malanje">Malanje</option>
+      <option value="moxico">Moxico</option>
+      <option value="moxico-leste">Moxico Leste</option>
+      <option value="namibe">Namibe</option>
+      <option value="uige">Uíge</option>
+      <option value="zaire">Zaire</option>
     </select>
   </header>
 
@@ -51,16 +71,16 @@
     <section id="tab-guia" class="tab">
       <div class="accordion">
         <details open>
+          <summary>📞 Contactos de Emergência (24h)</summary>
+          <div id="contactos-content" class="acc-body"></div>
+        </details>
+        <details>
           <summary>📄 Documentos Oficiais</summary>
           <div id="docs-content" class="acc-body"></div>
         </details>
         <details>
           <summary>🛒 Preços Médios (Cesta Básica)</summary>
           <div id="precos-content" class="acc-body"></div>
-        </details>
-        <details>
-          <summary>📞 Contactos de Emergência</summary>
-          <div id="contactos-content" class="acc-body"></div>
         </details>
       </div>
     </section>
@@ -85,18 +105,25 @@
   <div id="modal" class="modal hidden">
     <div class="modal-content">
       <h2>Novo Alerta</h2>
-      <p class="step-label">1. Tipo de alerta</p>
+      <p class="step-label">Província</p>
+      <p id="modal-provincia" class="modal-prov"></p>
+
+      <p class="step-label">1. Município / Bairro</p>
+      <input type="text" id="alert-local" class="modal-input" placeholder="Ex: Viana, Restinga, Centro…" maxlength="60" autocomplete="off">
+
+      <p class="step-label">2. Categoria</p>
       <div class="chip-group" id="alert-type">
-        <button class="chip" data-type="energia">⚡ Energia</button>
-        <button class="chip" data-type="agua">💧 Água</button>
-        <button class="chip" data-type="combustivel">⛽ Combustível</button>
-        <button class="chip" data-type="farmacia">💊 Farmácia</button>
-        <button class="chip" data-type="transito">🚗 Trânsito</button>
-        <button class="chip" data-type="outro">📢 Outro</button>
+        <button type="button" class="chip" data-type="energia">⚡ Falta de Energia</button>
+        <button type="button" class="chip" data-type="agua">💧 Falta de Água</button>
+        <button type="button" class="chip" data-type="farmacia">💊 Farmácia de Turno</button>
+        <button type="button" class="chip" data-type="combustivel">⛽ Combustível Disponível</button>
+        <button type="button" class="chip" data-type="transito">🚗 Trânsito / Via Cortada</button>
+        <button type="button" class="chip" data-type="preco">🛒 Preço Cesta Básica</button>
       </div>
-      <p class="step-label">2. Bairro / Zona</p>
-      <div class="chip-group" id="alert-bairro"></div>
-      <p class="step-label">3. Confirmar</p>
+
+      <p class="step-label">3. Nota (opcional)</p>
+      <input type="text" id="alert-nota" class="modal-input" placeholder="Detalhe rápido…" maxlength="120" autocomplete="off">
+
       <button id="btn-publish" class="btn-primary" disabled>Publicar Alerta</button>
       <button id="btn-cancel" class="btn-secondary">Cancelar</button>
     </div>
@@ -105,7 +132,7 @@
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js').catch(function () {});
     }
   </script>
 </body>
