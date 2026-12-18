@@ -1,11 +1,11 @@
 {
   "name": "FacilitAngola",
   "short_name": "FacilitAngola",
-  "description": "Utilidade pública e serviços essenciais para Angola. Documentos, emergências, preços e alertas locais. Funciona offline.",
+  "description": "Utilidade pública e serviços essenciais para Angola. ATMs, documentos, emergências e alertas locais.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#0F5132",
+  "background_color": "#F8FAFC",
+  "theme_color": "#CE1126",
   "orientation": "portrait-primary",
   "lang": "pt",
   "icons": [

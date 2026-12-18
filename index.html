@@ -1,205 +1,210 @@
 <!DOCTYPE html>
-<html lang="pt-AO">
+<html lang="pt">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FacilitAngola — Utilidade Pública e Serviços Essenciais</title>
-  <meta name="theme-color" content="#0F5132" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#CE1126">
+  <meta name="description" content="FacilitAngola — Utilidade pública e serviços essenciais. ATMs, farmácias, luz, água e alertas locais.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>FacilitAngola</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top-header">
-    <div class="header-container">
-      <div class="brand-box">
-        <img src="logo.png" alt="FacilitAngola" class="brand-logo" />
-      </div>
-      <select id="provinciaSelect" class="provincia-select" aria-label="Selecionar Província">
-        <!-- Preenchido via JS com as 21 províncias -->
-      </select>
+  <header class="top-bar">
+    <div class="brand">
+      <img src="logo.png" alt="FacilitAngola" class="logo-img" height="48">
+    </div>
+    <div class="selectors">
+      <select id="provincia" aria-label="Província"></select>
+      <select id="municipio" aria-label="Município"></select>
     </div>
   </header>
 
-  <main class="app-content">
-    <!-- ABA 1: INÍCIO -->
-    <section id="tab-inicio" class="tab-panel active">
-      <div class="search-box">
-        <input type="search" id="searchInput" placeholder="O que precisas resolver hoje? (ex: ATM, BI, Luz...)" />
+  <main id="content">
+    <section id="tab-inicio" class="tab active">
+      <div class="search-wrap">
+        <input type="search" id="search" placeholder="O que precisas resolver hoje?" autocomplete="off" enterkeyhint="search">
       </div>
 
-      <div class="quick-grid">
-        <button class="quick-card" data-filter="ATM / Multicaixa">
-          <span class="q-icon">🏧</span>
-          <span class="q-title">ATMs com Dinheiro</span>
+      <div class="feature-cards">
+        <button type="button" class="feature-card card-atm" data-filter="atm">
+          <span class="feature-icon">🏧</span>
+          <span class="feature-title">ATMs com Dinheiro</span>
+          <span class="feature-sub">Multicaixa em tempo real</span>
         </button>
-        <button class="quick-card" data-filter="Farmácia de Turno">
-          <span class="q-icon">💊</span>
-          <span class="q-title">Farmácias de Turno</span>
+        <button type="button" class="feature-card card-farm" data-filter="farmacia">
+          <span class="feature-icon">💊</span>
+          <span class="feature-title">Farmácias de Turno</span>
+          <span class="feature-sub">Abertas agora</span>
         </button>
-        <button class="quick-card" data-filter="Energia / Água">
-          <span class="q-icon">⚡</span>
-          <span class="q-title">Falta de Luz / Água</span>
+        <button type="button" class="feature-card card-util" data-filter="utilidade">
+          <span class="feature-icon">⚡</span>
+          <span class="feature-title">Falta de Luz / Água</span>
+          <span class="feature-sub">Alertas da zona</span>
         </button>
-        <button class="quick-card" data-tab="guia">
-          <span class="q-icon">🪪</span>
-          <span class="q-title">Documentos & Cesta</span>
+        <button type="button" class="feature-card card-docs" data-filter="docs">
+          <span class="feature-icon">📄</span>
+          <span class="feature-title">Documentos &amp; Cesta</span>
+          <span class="feature-sub">BI, NIF e preços</span>
         </button>
       </div>
 
-      <div class="section-header">
-        <h2>Últimos Reportes em <span id="lblProvinciaInicio">Luanda</span></h2>
-        <span id="connectionBadge" class="badge-live">● Tempo Real</span>
+      <div class="section-head">
+        <h2>Últimos Reportes</h2>
+        <button type="button" id="btn-clear-filter" class="link-clear hidden">Limpar filtro</button>
       </div>
-      <div id="inicioFeed" class="cards-list"></div>
+      <div id="feed-inicio" class="report-list"></div>
     </section>
 
-    <!-- ABA 2: RADAR -->
-    <section id="tab-radar" class="tab-panel">
-      <div class="filter-pills" id="radarFilters">
-        <button class="pill active" data-cat="Todos">Todos</button>
-        <button class="pill" data-cat="ATM / Multicaixa">🏧 ATMs</button>
-        <button class="pill" data-cat="Energia / Água">⚡ Luz/Água</button>
-        <button class="pill" data-cat="Farmácia de Turno">💊 Farmácias</button>
-        <button class="pill" data-cat="Combustível">⛽ Combustível</button>
-        <button class="pill" data-cat="Cesta Básica">🛒 Preços</button>
-      </div>
-
-      <div id="radarFeed" class="cards-list"></div>
+    <section id="tab-radar" class="tab">
+      <div class="section-head"><h2>Radar da Região</h2></div>
+      <div id="radar-resumo" class="resumo-grid"></div>
+      <div class="section-head"><h2>Alertas em tempo real</h2></div>
+      <div id="feed-radar" class="report-list"></div>
+      <button id="btn-add" class="fab" aria-label="Novo reporte">+</button>
     </section>
 
-    <!-- ABA 3: GUIA OFFLINE -->
-    <section id="tab-guia" class="tab-panel">
-      <div class="offline-banner">
-        <strong>Modo Offline Ativo:</strong> Dados oficiais guardados no teu telemóvel.
+    <section id="tab-guia" class="tab">
+      <div class="section-head"><h2>Guia Offline</h2></div>
+      <div class="guia-cards">
+        <article class="guia-card">
+          <h3>📞 Emergência Nacional (24h)</h3>
+          <ul class="guia-list">
+            <li><strong>111</strong> — CISP (Segurança Pública)</li>
+            <li><strong>113</strong> — Polícia Nacional</li>
+            <li><strong>115</strong> — Bombeiros</li>
+            <li><strong>112</strong> — INEMA / Emergências Médicas</li>
+          </ul>
+          <div class="guia-actions">
+            <a class="btn-mini" href="tel:111">Ligar 111</a>
+            <a class="btn-mini" href="tel:113">Ligar 113</a>
+            <a class="btn-mini" href="tel:115">Ligar 115</a>
+            <a class="btn-mini" href="tel:112">Ligar 112</a>
+          </div>
+        </article>
+        <article class="guia-card">
+          <h3>📄 Documentos — BI (1.ª Via)</h3>
+          <ul class="guia-list">
+            <li>Presença obrigatória do requerente</li>
+            <li>Assento de Nascimento ou Cédula Pessoal</li>
+            <li>Cópia do BI de um dos pais (quando aplicável)</li>
+            <li>Custo: gratuito até 11 anos; <strong>455 Kz</strong> a partir dos 12</li>
+          </ul>
+        </article>
+        <article class="guia-card">
+          <h3>📄 BI — Renovação / 2.ª Via</h3>
+          <ul class="guia-list">
+            <li><strong>Renovação:</strong> BI caducado + RUPE — 455 Kz</li>
+            <li><strong>2.ª via (extravio):</strong> participação policial + RUPE — 3.828 Kz</li>
+            <li>Local: Posto de Identificação ou SIAC</li>
+          </ul>
+        </article>
+        <article class="guia-card">
+          <h3>🛒 Cesta Básica — Referência</h3>
+          <ul class="guia-list">
+            <li>Arroz 25 kg · Óleo vegetal 1 L · Fuba de milho</li>
+            <li>Açúcar · Feijão · Sabão</li>
+            <li>Fonte: INE / MINCOM &amp; monitorização comunitária</li>
+            <li>Publica preços reais no Radar (+)</li>
+          </ul>
+        </article>
+        <article class="guia-card">
+          <h3>🩹 Dicas rápidas</h3>
+          <ul class="guia-list">
+            <li>Corte de energia: desliga aparelhos sensíveis</li>
+            <li>Água duvidosa: ferva 1 minuto antes de beber</li>
+            <li>Farmácia de turno: confirma stock antes de te deslocares</li>
+            <li>ATM sem dinheiro: reporta no app para a comunidade</li>
+          </ul>
+        </article>
       </div>
-
-      <h3 class="guide-heading">🚨 Emergências Nacionais (24h — Grátis)</h3>
-      <div class="emergency-grid">
-        <a href="tel:111" class="em-btn"><strong>111</strong><span>CISP Geral</span></a>
-        <a href="tel:113" class="em-btn"><strong>113</strong><span>Polícia</span></a>
-        <a href="tel:115" class="em-btn"><strong>115</strong><span>Bombeiros</span></a>
-        <a href="tel:112" class="em-btn"><strong>112</strong><span>INEMA Médico</span></a>
-      </div>
-
-      <h3 class="guide-heading">🪪 Documentos e Taxas Oficiais (MINJUSDH / AGT)</h3>
-      <div class="info-card">
-        <h4>Bilhete de Identidade (1.ª Via)</h4>
-        <p>Presença obrigatória, Assento de Nascimento/Cédula e cópia do BI de um dos pais. <strong>Custo:</strong> Grátis até aos 11 anos; 455,00 Kz a partir dos 12 anos.</p>
-      </div>
-      <div class="info-card">
-        <h4>BI — Renovação por Caducidade</h4>
-        <p>BI caducado + comprovativo RUPE. <strong>Custo oficial:</strong> 455,00 Kz.</p>
-      </div>
-      <div class="info-card">
-        <h4>BI — 2.ª Via (Extravio ou Mau Estado)</h4>
-        <p>Participação policial de extravio + cópia do BI antigo. <strong>Custo oficial:</strong> 3.828,00 Kz via RUPE.</p>
-      </div>
-      <div class="info-card">
-        <h4>NIF (Número de Identificação Fiscal)</h4>
-        <p>BI original e cópia nas Repartições Fiscais (AGT) ou Portal do Contribuinte. <strong>Custo:</strong> Gratuito.</p>
-      </div>
-
-      <h3 class="guide-heading">🛒 Cesta Básica & Serviços (Fontes Declaradas)</h3>
-      <div class="info-card">
-        <h4>Monitorização de Preços & Utilidades</h4>
-        <p>Referência base: <strong>INE / MINCOM</strong> e registos comunitários em tempo real na aba Radar. Canais oficiais de cortes: <strong>ENDE-EP</strong> (Energia) e <strong>EPAL / Empresas Provinciais</strong> (Água).</p>
-      </div>
-
-      <footer class="legal-footer">
-        <button id="btnLegalModal" class="link-btn">Sobre, Fontes & Política de Privacidade</button>
-      </footer>
+      <button type="button" id="btn-about" class="link-about">Sobre, Fontes &amp; Privacidade</button>
     </section>
   </main>
 
-  <!-- BOTÃO FLUTUANTE + -->
-  <button id="fabAdd" class="fab-btn" aria-label="Novo Reporte">+</button>
-
-  <!-- NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
-    <button class="nav-item active" data-target="inicio">
-      <span class="nav-icon">🔍</span>
-      <span>Início</span>
+    <button class="nav-btn active" data-tab="inicio">
+      <span class="icon">🏠</span><span>Início</span>
     </button>
-    <button class="nav-item" data-target="radar">
-      <span class="nav-icon">📡</span>
-      <span>Radar</span>
+    <button class="nav-btn" data-tab="radar">
+      <span class="icon">📡</span><span>Radar</span>
     </button>
-    <button class="nav-item" data-target="guia">
-      <span class="nav-icon">📘</span>
-      <span>Guia Offline</span>
+    <button class="nav-btn" data-tab="guia">
+      <span class="icon">📖</span><span>Guia Offline</span>
     </button>
   </nav>
 
-  <!-- MODAL NOVO REPORTE -->
-  <div id="reportModal" class="modal hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>Partilhar Informação Real</h3>
-        <button id="closeReportModal" class="close-btn">&times;</button>
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Novo Reporte</h2>
+      <p class="step-label">Categoria</p>
+      <div class="chip-group" id="alert-type">
+        <button type="button" class="chip" data-type="atm">🏧 ATM</button>
+        <button type="button" class="chip" data-type="farmacia">💊 Farmácia</button>
+        <button type="button" class="chip" data-type="energia">⚡ Energia</button>
+        <button type="button" class="chip" data-type="agua">💧 Água</button>
+        <button type="button" class="chip" data-type="combustivel">⛽ Combustível</button>
+        <button type="button" class="chip" data-type="preco">🛒 Preço</button>
       </div>
-      <form id="reportForm">
-        <label>Província</label>
-        <select id="repProvincia" required></select>
-
-        <label>Categoria</label>
-        <select id="repCategoria" required>
-          <option value="ATM / Multicaixa">🏧 ATM / Multicaixa</option>
-          <option value="Energia / Água">⚡ Falta de Energia / Água</option>
-          <option value="Farmácia de Turno">💊 Farmácia de Turno</option>
-          <option value="Combustível">⛽ Combustível Disponível</option>
-          <option value="Cesta Básica">🛒 Preço Cesta Básica</option>
-        </select>
-
-        <div id="bancoFieldGroup">
-          <label>Banco (Multicaixa)</label>
-          <select id="repBanco">
-            <option value="BAI">BAI</option>
-            <option value="BFA">BFA</option>
-            <option value="Banco BIC">Banco BIC</option>
-            <option value="Atlântico">Millennium Atlântico</option>
-            <option value="BPC">BPC</option>
-            <option value="Banco Sol">Banco Sol</option>
-            <option value="Keve">Banco Keve</option>
-            <option value="Outro Banco">Outro Banco</option>
-          </select>
+      <div id="atm-fields" class="extra-fields hidden">
+        <p class="step-label">Banco</p>
+        <div class="chip-group" id="atm-banco">
+          <button type="button" class="chip" data-banco="BAI">BAI</button>
+          <button type="button" class="chip" data-banco="BFA">BFA</button>
+          <button type="button" class="chip" data-banco="BIC">BIC</button>
+          <button type="button" class="chip" data-banco="BPC">BPC</button>
+          <button type="button" class="chip" data-banco="Atlantico">Atlântico</button>
+          <button type="button" class="chip" data-banco="Sol">Sol</button>
+          <button type="button" class="chip" data-banco="Outro">Outro</button>
         </div>
-
-        <label>Município / Bairro / Local Exato</label>
-        <input type="text" id="repLocal" placeholder="Ex: Lobito - Restinga (Agência BAI)" required />
-
-        <label>Estado Atual / Detalhe</label>
-        <input type="text" id="repDetalhe" placeholder="Ex: Tem dinheiro, fila curta / Sem luz há 2h" required />
-
-        <label>Fonte da Informação</label>
-        <select id="repFonte">
-          <option value="Comunidade Local (Presencial)">Comunidade Local (Vi no local)</option>
-          <option value="Comunicado Oficial (ENDE/EPAL/Banco)">Comunicado Oficial (ENDE / EPAL / Banco)</option>
-        </select>
-
-        <button type="submit" class="submit-btn">Publicar no Radar</button>
-      </form>
+        <p class="step-label">Estado do ATM</p>
+        <div class="chip-group" id="atm-status">
+          <button type="button" class="chip" data-status="com_dinheiro_fila_curta">Com dinheiro — fila curta</button>
+          <button type="button" class="chip" data-status="com_dinheiro_fila_longa">Com dinheiro — fila longa</button>
+          <button type="button" class="chip" data-status="sem_dinheiro">Sem dinheiro</button>
+          <button type="button" class="chip" data-status="fora_servico">Fora de serviço</button>
+        </div>
+      </div>
+      <p class="step-label">Local (município / bairro)</p>
+      <input type="text" id="alert-local" class="modal-input" placeholder="Ex: Viana, Maianga, Restinga…" maxlength="80" autocomplete="off">
+      <p class="step-label">Descrição (opcional)</p>
+      <input type="text" id="alert-nota" class="modal-input" placeholder="Detalhe rápido…" maxlength="140" autocomplete="off">
+      <p class="source-hint">Fonte: reporte colaborativo (sujeito a alteração). Província: <strong id="modal-provincia"></strong></p>
+      <button id="btn-publish" class="btn-primary" disabled>Publicar</button>
+      <button id="btn-cancel" class="btn-secondary">Cancelar</button>
     </div>
   </div>
 
-  <!-- MODAL LEGAL / LOJAS -->
-  <div id="legalModal" class="modal hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>Sobre, Fontes & Privacidade</h3>
-        <button id="closeLegalModal" class="close-btn">&times;</button>
+  <div id="modal-about" class="modal hidden">
+    <div class="modal-content modal-about">
+      <h2>Sobre, Fontes &amp; Privacidade</h2>
+      <div class="about-body">
+        <h3>Isenção</h3>
+        <p>O <strong>FacilitAngola</strong> é uma plataforma independente de utilidade pública. Não representa o Governo de Angola nem entidades oficiais. Reportes são gerados por utilizadores e podem estar desatualizados.</p>
+        <h3>Fontes</h3>
+        <ul>
+          <li>Emergências: 111, 112, 113, 115</li>
+          <li>Documentos: requisitos de referência pública</li>
+          <li>Cesta básica: INE / MINCOM &amp; comunidade</li>
+          <li>Alertas locais e ATMs: reportes colaborativos</li>
+        </ul>
+        <h3>Privacidade</h3>
+        <p>Não recolhemos passwords bancárias nem GPS em segundo plano. Em modo offline, os dados ficam no teu dispositivo.</p>
       </div>
-      <div class="legal-body">
-        <p><strong>Isenção de Responsabilidade:</strong> O FacilitAngola é uma plataforma independente de utilidade pública e não representa entidades governamentais ou bancárias.</p>
-        <p><strong>Fontes Declaradas:</strong> Dados institucionais baseados em publicações públicas do MINJUSDH, AGT, CISP, INE e MINCOM. Alertas de ATMs, energia e água são colaborativos em tempo real.</p>
-        <p><strong>Privacidade:</strong> Não recolhemos localização GPS em segundo plano, dados pessoais sensíveis nem credenciais bancárias.</p>
-      </div>
+      <button id="btn-about-close" class="btn-primary">Fechar</button>
     </div>
   </div>
 
-  <!-- SDK SUPABASE -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  </script>
 </body>
 </html>
