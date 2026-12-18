@@ -10,7 +10,7 @@
   --shadow: 0 1px 3px rgba(0,0,0,0.08);
   --radius: 12px;
   --nav-h: 64px;
-  --top-h: 60px;
+  --top-h: 64px;
 }
 
 * {
@@ -63,10 +63,11 @@ body {
 }
 
 .brand .logo-img {
-  height: 32px;
+  height: 48px;
   width: auto;
-  max-width: 180px;
-  object-fit: contain;
+  max-width: 210px;
+  object-fit: cover;
+  object-position: left center;
   display: block;
   flex-shrink: 0;
 }

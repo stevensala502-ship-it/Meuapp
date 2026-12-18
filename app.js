@@ -2,19 +2,27 @@
   'use strict';
 
   // ========== CONFIGURAÇÃO SUPABASE ==========
-  // Preenche com os valores do teu projeto Supabase (Settings → API)
-  const SUPABASE_URL = '';       // ex: 'https://xxxx.supabase.co'
-  const SUPABASE_ANON_KEY = '';  // ex: 'eyJhbGciOi...'
-  const USE_SUPABASE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && typeof supabase !== 'undefined');
+  // Cola aqui as chaves do teu projeto (Supabase → Settings → API)
+  const SUPABASE_URL = 'COLA_AQUI_A_TUA_PROJECT_URL';
+  const SUPABASE_ANON_KEY = 'COLA_AQUI_A_TUA_ANON_KEY';
+
+  const SUPABASE_CONFIGURADO =
+    SUPABASE_URL &&
+    SUPABASE_ANON_KEY &&
+    !SUPABASE_URL.includes('COLA_AQUI') &&
+    !SUPABASE_ANON_KEY.includes('COLA_AQUI') &&
+    typeof supabase !== 'undefined';
 
   let sb = null;
-  if (USE_SUPABASE) {
+  if (SUPABASE_CONFIGURADO) {
     try {
       sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     } catch (e) {
-      console.warn('Supabase init falhou — modo demonstração', e);
+      console.warn('Supabase init falhou — modo demonstração (localStorage)', e);
     }
   }
+
+  const USE_SUPABASE = !!sb;
 
   // ========== PROVÍNCIAS (21 — Lei n.º 14/24) ==========
   const PROVINCIAS = {
@@ -176,19 +184,19 @@
    * Lê reportes da tabela reportes_angola (ou localStorage em modo demo).
    */
   async function carregarAlertas(provinciaKey) {
-    // --- Supabase ---
+    // --- Supabase: alertas reais da província ---
     if (sb) {
       try {
         const { data, error } = await sb
           .from('reportes_angola')
-          .select('id, provincia, municipio_bairro, categoria, subtipo_banco, status_detalhe, fonte_declarada, confirmacoes, created_at')
+          .select('*')
           .eq('provincia', provinciaKey)
           .order('created_at', { ascending: false })
           .limit(60);
         if (error) throw error;
         const lista = (data || []).map(normalizeRow);
         alertasCache[provinciaKey] = lista;
-        // cache offline
+        // Sempre guarda cópia offline (funciona sem saldo de dados)
         const all = JSON.parse(localStorage.getItem('fa_alertas') || '{}');
         all[provinciaKey] = lista;
         localStorage.setItem('fa_alertas', JSON.stringify(all));
@@ -198,7 +206,7 @@
       }
     }
 
-    // --- Demo / offline ---
+    // --- Demo / offline (últimos dados em cache) ---
     try {
       const all = JSON.parse(localStorage.getItem('fa_alertas') || '{}');
       alertasCache = all;
@@ -251,14 +259,13 @@
             categoria: payload.categoria,
             subtipo_banco: payload.subtipo_banco || null,
             status_detalhe: payload.status_detalhe || null,
-            fonte_declarada: 'comunitaria',
+            fonte_declarada: payload.fonte_declarada || 'comunitaria',
             confirmacoes: 1
           }])
-          .select()
+          .select('*')
           .single();
         if (error) throw error;
         const row = normalizeRow(data);
-        // atualizar cache
         const all = JSON.parse(localStorage.getItem('fa_alertas') || '{}');
         if (!all[row.provincia]) all[row.provincia] = [];
         all[row.provincia].unshift(row);
@@ -280,7 +287,7 @@
   }
 
   async function confirmarAlerta(id, provinciaKey) {
-    // local first
+    // 1) Incremento local imediato (offline-first)
     const all = JSON.parse(localStorage.getItem('fa_alertas') || '{}');
     const lista = all[provinciaKey] || [];
     const item = lista.find(a => String(a.id) === String(id));
@@ -290,16 +297,19 @@
       alertasCache = all;
     }
 
+    // 2) Sincronizar confirmações no Supabase
     if (sb && item && !String(id).startsWith('local_')) {
       try {
-        await sb
+        const { error } = await sb
           .from('reportes_angola')
           .update({ confirmacoes: item.confirmacoes })
           .eq('id', id);
+        if (error) throw error;
       } catch (err) {
         console.warn('Confirmação remota falhou', err);
       }
     }
+    // Com 3+ confirmações o UI mostra o selo "Verificado pela Comunidade"
     return item;
   }
 
