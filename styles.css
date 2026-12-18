@@ -55,7 +55,7 @@ body {
   flex: 1;
 }
 
-...brand-box {
+.brand-box {
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -85,8 +85,6 @@ body {
   width: 130px;
   flex-shrink: 0;
   cursor: pointer;
-}
-
 }
 
 /* CONTEÚDO */
