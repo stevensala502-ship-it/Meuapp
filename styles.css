@@ -59,33 +59,16 @@ body {
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1;
 }
 
-.brand .logo {
-  font-size: 1.35rem;
+.brand .logo-img {
+  height: 32px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.brand h1 {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.brand .subtitle {
-  font-size: 0.68rem;
-  color: var(--text-sec);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 #provincia {
@@ -605,4 +588,160 @@ main {
   color: var(--text);
   display: block;
   margin-bottom: 6px;
+}
+
+/* Shortcuts 3 cols on wider phones */
+.shortcuts {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Official sources bar */
+.official-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.official-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.selo-oficial {
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* Report extras */
+.source-line {
+  font-size: 0.75rem;
+  color: #777;
+  margin-top: 2px;
+}
+
+.report-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-flag {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-flag:disabled {
+  opacity: 0.5;
+}
+
+.badge-verified {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* Extra fields (ATM) */
+.extra-fields {
+  margin-top: 4px;
+}
+
+.source-hint {
+  font-size: 0.75rem;
+  color: #777;
+  margin-top: 12px;
+  line-height: 1.35;
+}
+
+/* About link */
+.link-about {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.modal-about .about-body {
+  font-size: 0.88rem;
+  color: var(--text-sec);
+  line-height: 1.45;
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.modal-about h3 {
+  color: var(--accent);
+  font-size: 0.95rem;
+  margin: 14px 0 6px;
+}
+
+.modal-about ul {
+  padding-left: 18px;
+  margin: 6px 0;
+}
+
+.modal-about li {
+  margin-bottom: 4px;
+}
+
+.demo-badge {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: #666;
+  background: #f0f0f0;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.fonte-cesta {
+  font-size: 0.78rem;
+  color: #777;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+
+.price-table .muted {
+  color: #888;
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.hidden {
+  display: none !important;
 }

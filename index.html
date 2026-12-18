@@ -4,22 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0F5132">
-  <meta name="description" content="FacilitAngola — Utilidade pública e serviços essenciais. Farmácias, documentos, preços e alertas locais. Funciona offline.">
+  <meta name="description" content="FacilitAngola — Utilidade pública e serviços essenciais. ATMs Multicaixa, documentos, energia, água e alertas locais em tempo real.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230F5132' width='100' height='100' rx='18'/><text y='.9em' x='50%' text-anchor='middle' font-size='55'>🇦🇴</text></svg>">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <title>FacilitAngola</title>
   <link rel="stylesheet" href="styles.css">
+  <!-- Supabase JS (CDN) — só inicializa se URL/KEY estiverem preenchidas no app.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 </head>
 <body>
   <header class="top-bar">
     <div class="brand">
-      <span class="logo" aria-hidden="true">🇦🇴</span>
-      <div class="brand-text">
-        <h1>FacilitAngola</h1>
-        <span class="subtitle">Utilidade pública e serviços essenciais</span>
-      </div>
+      <img src="logo.png" alt="FacilitAngola" class="logo-img" width="auto" height="32">
     </div>
     <select id="provincia" aria-label="Selecionar província">
       <option value="bengo">Bengo</option>
@@ -53,11 +52,14 @@
         <input type="search" id="search" placeholder="O que precisas resolver hoje?" autocomplete="off" enterkeyhint="search">
       </div>
       <div class="shortcuts">
+        <button class="shortcut" data-filter="atm">🏧 ATMs / Multicaixa</button>
         <button class="shortcut" data-filter="farmacia">💊 Farmácias de Turno</button>
         <button class="shortcut" data-filter="documento">📄 Documentos (BI/NIF)</button>
-        <button class="shortcut" data-filter="preco">🛒 Preços Cesta Básica</button>
-        <button class="shortcut" data-filter="utilidade">⚡ Falta de Luz/Água</button>
+        <button class="shortcut" data-filter="preco">🛒 Cesta Básica</button>
+        <button class="shortcut" data-filter="utilidade">⚡ Luz / Água</button>
+        <button class="shortcut" data-filter="combustivel">⛽ Combustível</button>
       </div>
+      <div id="official-sources" class="official-bar hidden"></div>
       <div id="results" class="cards"></div>
     </section>
 
@@ -79,10 +81,11 @@
           <div id="docs-content" class="acc-body"></div>
         </details>
         <details>
-          <summary>🛒 Preços Médios (Cesta Básica)</summary>
+          <summary>🛒 Cesta Básica — Preços de Referência</summary>
           <div id="precos-content" class="acc-body"></div>
         </details>
       </div>
+      <button type="button" id="btn-about" class="link-about">Sobre, Fontes &amp; Privacidade</button>
     </section>
   </main>
 
@@ -109,23 +112,75 @@
       <p id="modal-provincia" class="modal-prov"></p>
 
       <p class="step-label">1. Município / Bairro</p>
-      <input type="text" id="alert-local" class="modal-input" placeholder="Ex: Viana, Restinga, Centro…" maxlength="60" autocomplete="off">
+      <input type="text" id="alert-local" class="modal-input" placeholder="Ex: Viana, Restinga, Centro…" maxlength="80" autocomplete="off">
 
       <p class="step-label">2. Categoria</p>
       <div class="chip-group" id="alert-type">
+        <button type="button" class="chip" data-type="atm">🏧 ATM / Multicaixa</button>
         <button type="button" class="chip" data-type="energia">⚡ Falta de Energia</button>
         <button type="button" class="chip" data-type="agua">💧 Falta de Água</button>
         <button type="button" class="chip" data-type="farmacia">💊 Farmácia de Turno</button>
-        <button type="button" class="chip" data-type="combustivel">⛽ Combustível Disponível</button>
-        <button type="button" class="chip" data-type="transito">🚗 Trânsito / Via Cortada</button>
-        <button type="button" class="chip" data-type="preco">🛒 Preço Cesta Básica</button>
+        <button type="button" class="chip" data-type="combustivel">⛽ Combustível</button>
+        <button type="button" class="chip" data-type="transito">🚗 Trânsito / Via</button>
+        <button type="button" class="chip" data-type="preco">🛒 Cesta Básica</button>
       </div>
 
-      <p class="step-label">3. Nota (opcional)</p>
-      <input type="text" id="alert-nota" class="modal-input" placeholder="Detalhe rápido…" maxlength="120" autocomplete="off">
+      <!-- Campos extra ATM -->
+      <div id="atm-fields" class="extra-fields hidden">
+        <p class="step-label">Banco</p>
+        <div class="chip-group" id="atm-banco">
+          <button type="button" class="chip" data-banco="BAI">BAI</button>
+          <button type="button" class="chip" data-banco="BFA">BFA</button>
+          <button type="button" class="chip" data-banco="BIC">Banco BIC</button>
+          <button type="button" class="chip" data-banco="Atlantico">Atlântico</button>
+          <button type="button" class="chip" data-banco="BPC">BPC</button>
+          <button type="button" class="chip" data-banco="Sol">Banco Sol</button>
+          <button type="button" class="chip" data-banco="Millennium">Millennium</button>
+          <button type="button" class="chip" data-banco="Keve">Keve</button>
+          <button type="button" class="chip" data-banco="Outro">Outro</button>
+        </div>
+        <p class="step-label">Estado do ATM</p>
+        <div class="chip-group" id="atm-status">
+          <button type="button" class="chip" data-status="com_dinheiro_fila_curta">Com dinheiro — fila curta</button>
+          <button type="button" class="chip" data-status="com_dinheiro_fila_longa">Com dinheiro — fila longa</button>
+          <button type="button" class="chip" data-status="sem_dinheiro">Sem dinheiro</button>
+          <button type="button" class="chip" data-status="fora_servico">Fora de serviço</button>
+        </div>
+      </div>
+
+      <p class="step-label">3. Nota / detalhe (opcional)</p>
+      <input type="text" id="alert-nota" class="modal-input" placeholder="Ex: Ag. Restinga, Hipermercado, Bombas Pumangol…" maxlength="140" autocomplete="off">
+
+      <p class="source-hint">Fonte: reporte colaborativo em tempo real (sujeito a alteração)</p>
 
       <button id="btn-publish" class="btn-primary" disabled>Publicar Alerta</button>
       <button id="btn-cancel" class="btn-secondary">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal Sobre / Privacidade -->
+  <div id="modal-about" class="modal hidden">
+    <div class="modal-content modal-about">
+      <h2>Sobre, Fontes &amp; Privacidade</h2>
+      <div class="about-body">
+        <h3>Declaração de isenção</h3>
+        <p>O <strong>FacilitAngola</strong> é uma plataforma independente de utilidade pública. Não representa o Governo de Angola, ENDE-EP, EPAL, INE, MINCOM, MINJUSDH, CISP, bancos ou qualquer entidade oficial. Os dados oficiais citados são de domínio público; os reportes de bairro são gerados por utilizadores e podem estar desatualizados ou incorretos.</p>
+
+        <h3>Fontes</h3>
+        <ul>
+          <li>Contactos de emergência: CISP (111), Polícia (113), Bombeiros (115), INEMA (112)</li>
+          <li>Documentos de identificação: requisitos e taxas de referência pública (MINJUSDH / SIAC)</li>
+          <li>Cesta básica: referência INE / MINCOM e monitorização comunitária local</li>
+          <li>Alertas locais e ATMs: reportes colaborativos em tempo real</li>
+        </ul>
+
+        <h3>Política de privacidade</h3>
+        <p>O app <strong>não recolhe</strong> dados pessoais sensíveis, não grava localização GPS em segundo plano e não pede palavras-passe bancárias. Os reportes publicados incluem apenas a informação que o utilizador escolhe partilhar (província, local, categoria e nota). Em modo demonstração, os dados ficam apenas no dispositivo (localStorage). Com Supabase ativo, os reportes são armazenados na base de dados configurada pelo operador da instância.</p>
+
+        <h3>Conteúdo gerado por utilizadores</h3>
+        <p>Pode denunciar informação falsa em qualquer cartão de reporte através do ícone 🚩. Reportes com várias denúncias podem ser ocultados da vista pública.</p>
+      </div>
+      <button id="btn-about-close" class="btn-primary">Fechar</button>
     </div>
   </div>
 
