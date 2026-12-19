@@ -130,15 +130,16 @@
         <h3>Para Empresas e Instituições</h3>
         <p style="font-size:0.85rem;color:#475569;margin-bottom:10px">
           Marcas e gestores podem solicitar relatórios estatísticos urbanos agregados
-          (conformes à Lei n.º 22/11 — sem dados pessoais). Contacte a equipa comercial.
+          (conformes à Lei n.º 22/11 — sem dados pessoais). Veja os planos de destaque e publicidade.
         </p>
-        <a class="btn-mini" style="background:#CE1126" href="https://wa.me/244900000000" target="_blank" rel="noopener">WhatsApp comercial</a>
+        <button type="button" id="btn-open-comercial" class="btn-mini" style="background:#CE1126;border:none;cursor:pointer">Ver planos / Anunciar</button>
       </article>
       <article class="privacy-card">
         <h3>Privacidade e Dados (Lei n.º 22/11)</h3>
         <p>O FacilitAngola não recolhe nem vende dados pessoais dos utilizadores. Os reportes são anónimos e usados exclusivamente para utilidade pública e estatísticas urbanas agregadas. Não pedimos nome, BI, telefone nem localização GPS da residência.</p>
       </article>
       <button type="button" id="btn-about" class="link-about">Sobre, Fontes &amp; Privacidade</button>
+      <a href="./admin.html" class="link-admin">Área do Administrador</a>
     </section>
   </main>
 
@@ -210,6 +211,31 @@
         <p>Não recolhemos passwords bancárias nem GPS em segundo plano. Em modo offline, os dados ficam no teu dispositivo.</p>
       </div>
       <button id="btn-about-close" class="btn-primary">Fechar</button>
+    </div>
+  </div>
+
+
+  <!-- Modal Comercial -->
+  <div id="modal-comercial" class="modal hidden">
+    <div class="modal-content">
+      <h2>Anuncie no FacilitAngola</h2>
+      <p class="comercial-intro">Chegue a utilizadores reais no seu município e em toda Angola — com total conformidade à Lei n.º 22/11.</p>
+      <div class="planos">
+        <article class="plano">
+          <h3>1. Destaque Local</h3>
+          <p>Cartão patrocinado no topo dos reportes do seu município. Ideal para farmácias, lojas e serviços de bairro.</p>
+        </article>
+        <article class="plano">
+          <h3>2. Banner Regional / Nacional</h3>
+          <p>Espaço premium sob a pesquisa, filtrado por província ou visível em todo o país (TODAS).</p>
+        </article>
+        <article class="plano">
+          <h3>3. Relatórios Estatísticos B2B</h3>
+          <p>Dados urbanos agregados (sem dados pessoais) para marcas e instituições — Lei n.º 22/11.</p>
+        </article>
+      </div>
+      <a id="btn-comercial-wa" class="btn-primary" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/244900000000?text=Ol%C3%A1%2C%20quero%20anunciar%20no%20FacilitAngola" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <button type="button" id="btn-comercial-close" class="btn-secondary">Fechar</button>
     </div>
   </div>
 

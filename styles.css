@@ -49,7 +49,7 @@ body {
   box-shadow: var(--shadow);
 }
 
-.brand { display: flex; align-items: center; min-width: 0; flex-shrink: 0; }
+.brand { display: flex; align-items: center; flex-shrink: 0; min-width: 0; }
 
 .brand {
   flex-shrink: 0;
@@ -691,3 +691,85 @@ main {
   white-space: nowrap;
 }
 .b2b-card p { line-height: 1.45; }
+
+
+/* Logo firme */
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+}
+header img.logo-img,
+.brand .logo-img,
+.logo {
+  height: 54px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Banner fallback anuncie */
+.sponsor-banner.fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 68px;
+  height: 68px;
+  padding: 0 14px;
+  background: linear-gradient(135deg, #FEF2F2 0%, #fff 55%, #F8FAFC 100%);
+  border: 1px dashed #FECACA;
+  border-radius: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  color: #7f1d1d;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.3;
+}
+.sponsor-banner.fallback:active {
+  transform: scale(0.99);
+}
+
+/* Modal planos comerciais */
+.comercial-intro {
+  font-size: 0.88rem;
+  color: #475569;
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+.planos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.plano {
+  background: #F8FAFC;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.plano h3 {
+  font-size: 0.92rem;
+  color: #CE1126;
+  margin-bottom: 4px;
+}
+.plano p {
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.link-admin {
+  display: block;
+  text-align: center;
+  margin: 8px 0 20px;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  text-decoration: none;
+}
+.link-admin:active { color: #CE1126; }

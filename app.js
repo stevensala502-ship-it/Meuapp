@@ -168,15 +168,33 @@
   }
 
   // ========== BANNER ==========
+  function mostrarBannerFallback() {
+    const box = document.getElementById('sponsor-banner');
+    if (!box) return;
+    box.classList.remove('hidden');
+    box.classList.add('fallback');
+    box.removeAttribute('data-id');
+    box.href = '#';
+    box.innerHTML = 'Sua farmácia ou loja aqui! Destaque o seu negócio no seu município →';
+    box.onclick = (e) => {
+      e.preventDefault();
+      abrirModalComercial();
+    };
+  }
+
   async function carregarBanner() {
     const box = document.getElementById('sponsor-banner');
     if (!box) return;
     box.classList.add('hidden');
+    box.classList.remove('fallback');
     box.innerHTML = '';
     box.removeAttribute('data-id');
     box.onclick = null;
 
-    if (!sb) return;
+    if (!sb) {
+      mostrarBannerFallback();
+      return;
+    }
 
     try {
       const { data, error } = await sb
@@ -187,11 +205,15 @@
         .order('created_at', { ascending: false })
         .limit(1);
       if (error) throw error;
-      if (!data || !data.length) return;
+      if (!data || !data.length) {
+        mostrarBannerFallback();
+        return;
+      }
 
       const b = data[0];
       const link = b.link_destino || b.link_url || '#';
       box.dataset.id = b.id || '';
+      box.classList.remove('fallback');
       if (b.imagem_url) {
         box.innerHTML = '<img src="' + escapeHtml(b.imagem_url) + '" alt="' + escapeHtml(b.titulo || 'Publicidade') + '">';
       } else {
@@ -205,7 +227,18 @@
       };
     } catch (err) {
       console.warn('Banner indisponível', err);
+      mostrarBannerFallback();
     }
+  }
+
+  function abrirModalComercial() {
+    const m = document.getElementById('modal-comercial');
+    if (m) m.classList.remove('hidden');
+  }
+
+  function fecharModalComercial() {
+    const m = document.getElementById('modal-comercial');
+    if (m) m.classList.add('hidden');
   }
 
   // ========== DESTAQUES (exclui categoria afiliado) ==========
@@ -802,6 +835,17 @@
 
     const about = $('#btn-about');
     if (about) about.addEventListener('click', () => $('#modal-about').classList.remove('hidden'));
+
+    const openComercial = document.getElementById('btn-open-comercial');
+    if (openComercial) openComercial.addEventListener('click', abrirModalComercial);
+    const closeComercial = document.getElementById('btn-comercial-close');
+    if (closeComercial) closeComercial.addEventListener('click', fecharModalComercial);
+    const modalComercial = document.getElementById('modal-comercial');
+    if (modalComercial) {
+      modalComercial.addEventListener('click', (e) => {
+        if (e.target === modalComercial) fecharModalComercial();
+      });
+    }
     const aboutClose = $('#btn-about-close');
     if (aboutClose) aboutClose.addEventListener('click', () => $('#modal-about').classList.add('hidden'));
     const modalAbout = $('#modal-about');
