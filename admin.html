@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FacilitAngola — Admin</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #fff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #CE1126;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { font-size: 1.35rem; color: var(--primary); margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    button, .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .err { color: var(--primary); font-size: 0.88rem; margin-top: 8px; }
+    .tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+    .tabs button {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: flex-end; }
+    .filters > div { flex: 1; min-width: 140px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 8px;
+      text-align: left;
+    }
+    th { background: #FEF2F2; color: var(--primary); font-weight: 700; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    #lock-screen { max-width: 400px; margin: 80px auto; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LOCK -->
+    <div id="lock-screen" class="card">
+      <h1>FacilitAngola Admin</h1>
+      <p class="sub">Acesso restrito — painel privado</p>
+      <label for="admin-pass">Palavra-passe</label>
+      <input type="password" id="admin-pass" placeholder="Introduza a senha de administrador" autocomplete="current-password">
+      <button type="button" id="btn-unlock">Entrar</button>
+      <p id="lock-err" class="err hidden">Senha incorreta ou servidor indisponível.</p>
+    </div>
+
+    <!-- APP -->
+    <div id="admin-app" class="hidden">
+      <h1>FacilitAngola — Painel</h1>
+      <p class="sub">Relatórios B2B e métricas de cliques · dados agregados (Lei n.º 22/11)</p>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-panel="relatorios">Relatórios B2B</button>
+        <button type="button" class="tab-btn" data-panel="metricas">Métricas de Cliques</button>
+        <button type="button" class="secondary" id="btn-logout">Sair</button>
+      </div>
+
+      <div id="panel-relatorios" class="panel active card">
+        <div class="filters">
+          <div>
+            <label>Província</label>
+            <select id="f-provincia">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div>
+            <label>Categoria</label>
+            <select id="f-categoria">
+              <option value="">Todas</option>
+              <option value="atm">atm</option>
+              <option value="farmacia">farmacia</option>
+              <option value="luz_agua">luz_agua</option>
+              <option value="cesta">cesta</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" id="btn-load-report">Atualizar</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="secondary" id="btn-csv">Exportar CSV (Excel)</button>
+          <span class="muted" id="report-status">Carregue o relatório após autenticar.</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Província</th>
+                <th>Categoria</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="report-body">
+              <tr><td colspan="4" class="muted">Sem dados</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-metricas" class="panel card">
+        <p class="muted" style="margin-bottom:12px">Cliques em banners e parceiros (para prestar contas aos anunciantes).</p>
+        <div class="toolbar">
+          <button type="button" id="btn-load-clicks">Atualizar métricas</button>
+        </div>
+        <h3 style="font-size:0.95rem;margin:12px 0 8px;color:var(--primary)">Banners</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Cliente / Título</th><th>Província</th><th>Expira</th><th>Cliques</th></tr>
+            </thead>
+            <tbody id="banners-body"><tr><td colspan="4" class="muted">—</td></tr></tbody>
+          </table>
+        </div>
+        <h3 style="font-size:0.95rem;margin:20px 0 8px;color:var(--primary)">Parceiros destaque</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Província</th><th>Expira</th><th>Cliques</th></tr>
+            </thead>
+            <tbody id="parceiros-body"><tr><td colspan="4" class="muted">—</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
+    // Usar as MESMAS chaves do app.js (substitua se ainda forem placeholders)
+    const SUPABASE_URL = 'COLA_AQUI_A_TUA_PROJECT_URL';
+    const SUPABASE_ANON_KEY = 'COLA_AQUI_A_TUA_ANON_KEY';
+
+    let sb = null;
+    let adminSenha = '';
+    let reportRows = [];
+
+    const PROVS = [
+      'Bengo','Benguela','Bié','Cabinda','Cuando','Cubango','Cuanza Norte','Cuanza Sul',
+      'Cunene','Huambo','Huíla','Icolo e Bengo','Luanda','Lunda Norte','Lunda Sul',
+      'Malanje','Moxico','Moxico Leste','Namibe','Uíge','Zaire'
+    ];
+
+    function $(id) { return document.getElementById(id); }
+
+    function initSb() {
+      if (typeof supabase === 'undefined') return null;
+      if (!SUPABASE_URL || SUPABASE_URL.includes('COLA_AQUI')) return null;
+      try {
+        return supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (e) {
+        console.warn(e);
+        return null;
+      }
+    }
+
+    function fillProvincias() {
+      const sel = $('f-provincia');
+      PROVS.forEach((p) => {
+        const o = document.createElement('option');
+        o.value = p;
+        o.textContent = p;
+        sel.appendChild(o);
+      });
+    }
+
+    const ADMIN_PASSWORD = 'Angola2026Admin';
+
+    async function unlock() {
+      adminSenha = $('admin-pass').value.trim();
+      $('lock-err').classList.add('hidden');
+      if (!adminSenha) {
+        $('lock-err').textContent = 'Introduza a palavra-passe.';
+        $('lock-err').classList.remove('hidden');
+        return;
+      }
+      if (adminSenha !== ADMIN_PASSWORD) {
+        $('lock-err').textContent = 'Senha incorreta.';
+        $('lock-err').classList.remove('hidden');
+        return;
+      }
+      sb = initSb();
+      sessionStorage.setItem('fa_admin_ok', '1');
+      sessionStorage.setItem('fa_admin_pass', adminSenha);
+      showApp();
+      if (!sb) {
+        $('report-status').textContent = 'Supabase não configurado — use as mesmas chaves do app.js.';
+        return;
+      }
+      await loadReport();
+    }
+
+    function showApp() {
+      $('lock-screen').classList.add('hidden');
+      $('admin-app').classList.remove('hidden');
+    }
+
+    function logout() {
+      sessionStorage.removeItem('fa_admin_ok');
+      sessionStorage.removeItem('fa_admin_pass');
+      location.reload();
+    }
+
+    async function loadReport() {
+      $('report-status').textContent = 'A carregar…';
+      reportRows = [];
+      if (!sb) {
+        $('report-body').innerHTML = '<tr><td colspan="4" class="muted">Sem ligação Supabase</td></tr>';
+        return;
+      }
+      const senha = sessionStorage.getItem('fa_admin_pass') || adminSenha;
+      try {
+        const { data, error } = await sb.rpc('obter_relatorio_b2b', { senha_admin: senha });
+        if (error) throw error;
+        let rows = data || [];
+        const fp = $('f-provincia').value;
+        const fc = $('f-categoria').value;
+        if (fp) rows = rows.filter((r) => (r.provincia || '') === fp || (r.provincia || '').toLowerCase() === fp.toLowerCase());
+        if (fc) rows = rows.filter((r) => (r.categoria || '') === fc);
+        reportRows = rows;
+        renderReport(rows);
+        $('report-status').textContent = rows.length + ' linhas';
+      } catch (err) {
+        console.warn(err);
+        // Fallback: agregar localmente a partir de reportes_angola (se política permitir)
+        try {
+          const { data, error } = await sb.from('reportes_angola').select('provincia, categoria, created_at');
+          if (error) throw error;
+          const map = {};
+          (data || []).forEach((r) => {
+            const day = (r.created_at || '').slice(0, 10);
+            const key = day + '|' + (r.provincia || '') + '|' + (r.categoria || '');
+            map[key] = (map[key] || 0) + 1;
+          });
+          let rows = Object.keys(map).map((k) => {
+            const [dataDia, provincia, categoria] = k.split('|');
+            return { data: dataDia, provincia, categoria, total: map[k] };
+          });
+          const fp = $('f-provincia').value;
+          const fc = $('f-categoria').value;
+          if (fp) rows = rows.filter((r) => r.provincia === fp);
+          if (fc) rows = rows.filter((r) => r.categoria === fc);
+          rows.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+          reportRows = rows;
+          renderReport(rows);
+          $('report-status').textContent = rows.length + ' linhas (agregado direto)';
+        } catch (e2) {
+          $('report-body').innerHTML = '<tr><td colspan="4" class="muted">Erro: ' + (err.message || e2.message) + '</td></tr>';
+          $('report-status').textContent = 'Falha ao carregar';
+        }
+      }
+    }
+
+    function renderReport(rows) {
+      if (!rows.length) {
+        $('report-body').innerHTML = '<tr><td colspan="4" class="muted">Sem dados para os filtros</td></tr>';
+        return;
+      }
+      $('report-body').innerHTML = rows.map((r) =>
+        '<tr><td>' + (r.data || r.dia || r.created_at || '—') +
+        '</td><td>' + (r.provincia || '—') +
+        '</td><td>' + (r.categoria || '—') +
+        '</td><td>' + (r.total || r.count || r.ocorrencias || 0) + '</td></tr>'
+      ).join('');
+    }
+
+    function exportCsv() {
+      if (!reportRows.length) {
+        alert('Não há dados para exportar.');
+        return;
+      }
+      const header = ['data', 'provincia', 'categoria', 'total'];
+      const lines = [header.join(';')];
+      reportRows.forEach((r) => {
+        lines.push([
+          r.data || r.dia || '',
+          r.provincia || '',
+          r.categoria || '',
+          r.total || r.count || r.ocorrencias || 0
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'facilitangola_relatorio_b2b.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    async function loadClicks() {
+      if (!sb) {
+        $('banners-body').innerHTML = '<tr><td colspan="4" class="muted">Sem Supabase</td></tr>';
+        return;
+      }
+      // banners
+      try {
+        const { data: banners } = await sb.from('banners_patrocinados').select('*').order('created_at', { ascending: false });
+        const { data: cliques } = await sb.from('cliques_patrocinio').select('tipo, ref_id');
+        const countMap = {};
+        (cliques || []).forEach((c) => {
+          const k = (c.tipo || '') + ':' + (c.ref_id || '');
+          countMap[k] = (countMap[k] || 0) + 1;
+        });
+
+        const bRows = banners || [];
+        $('banners-body').innerHTML = bRows.length
+          ? bRows.map((b) => {
+              const clicks = countMap['banners:' + b.id] || countMap['banner:' + b.id] || 0;
+              return '<tr><td>' + (b.titulo || b.nome || b.id) +
+                '</td><td>' + (b.provincia || '—') +
+                '</td><td>' + (b.expira_em || b.data_expiracao || '—') +
+                '</td><td>' + clicks + '</td></tr>';
+            }).join('')
+          : '<tr><td colspan="4" class="muted">Sem banners</td></tr>';
+
+        const { data: parceiros } = await sb.from('parceiros_destaque').select('*').order('created_at', { ascending: false });
+        const pRows = parceiros || [];
+        $('parceiros-body').innerHTML = pRows.length
+          ? pRows.map((p) => {
+              const clicks = countMap['parceiros:' + p.id] || countMap['parceiro:' + p.id] || 0;
+              return '<tr><td>' + (p.nome || p.titulo || p.id) +
+                '</td><td>' + (p.provincia || '—') +
+                '</td><td>' + (p.expira_em || p.data_expiracao || '—') +
+                '</td><td>' + clicks + '</td></tr>';
+            }).join('')
+          : '<tr><td colspan="4" class="muted">Sem parceiros</td></tr>';
+      } catch (err) {
+        $('banners-body').innerHTML = '<tr><td colspan="4" class="muted">Erro: ' + err.message + '</td></tr>';
+      }
+    }
+
+    // tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('panel-' + btn.dataset.panel).classList.add('active');
+      });
+    });
+
+    $('btn-unlock').addEventListener('click', unlock);
+    $('admin-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+    $('btn-logout').addEventListener('click', logout);
+    $('btn-load-report').addEventListener('click', loadReport);
+    $('btn-csv').addEventListener('click', exportCsv);
+    $('btn-load-clicks').addEventListener('click', loadClicks);
+
+    fillProvincias();
+    if (sessionStorage.getItem('fa_admin_ok') === '1') {
+      adminSenha = sessionStorage.getItem('fa_admin_pass') || '';
+      sb = initSb();
+      showApp();
+    }
+  </script>
+</body>
+</html>

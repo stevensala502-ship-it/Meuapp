@@ -3,6 +3,7 @@
 
   // ========== CONFIGURAÇÃO SUPABASE ==========
   // Cola aqui as chaves do teu projeto (Supabase → Settings → API)
+  // NÃO alterar estas duas linhas no GitHub se já tiveres as chaves reais
   const SUPABASE_URL = 'COLA_AQUI_A_TUA_PROJECT_URL';
   const SUPABASE_ANON_KEY = 'COLA_AQUI_A_TUA_ANON_KEY';
 
@@ -25,27 +26,35 @@
 
   // ========== 21 PROVÍNCIAS + MUNICÍPIOS ==========
   const GEO = {
-    'bengo': { nome: 'Bengo', municipios: ['Caxito', 'Ambriz', 'Dande', 'Ícolo e Bengo (hist.)', 'Nambuangongo', 'Pango Aluquém'] },
-    'benguela': { nome: 'Benguela', municipios: ['Benguela', 'Lobito', 'Catumbela', 'Baía Farta', 'Cubal', 'Ganda', 'Balombo'] },
-    'bie': { nome: 'Bié', municipios: ['Cuito', 'Andulo', 'Camacupa', 'Catabola', 'Chinguar', 'Nharea'] },
+    'bengo': { nome: 'Bengo', municipios: ['Caxito', 'Ambriz', 'Dande', 'Nambuangongo', 'Pango Aluquém'] },
+    'benguela': { nome: 'Benguela', municipios: ['Benguela', 'Lobito', 'Catumbela', 'Baía Farta', 'Cubal', 'Ganda'] },
+    'bie': { nome: 'Bié', municipios: ['Cuito', 'Andulo', 'Camacupa', 'Catabola', 'Chinguar'] },
     'cabinda': { nome: 'Cabinda', municipios: ['Cabinda', 'Belize', 'Buco-Zau', 'Cacongo'] },
     'cuando': { nome: 'Cuando', municipios: ['Mavinga', 'Rivungo', 'Dirico', 'Cuangar'] },
     'cubango': { nome: 'Cubango', municipios: ['Menongue', 'Cuchi', 'Cuito Cuanavale', 'Longa'] },
-    'cuanza-norte': { nome: 'Cuanza Norte', municipios: ["N'dalatando", 'Ambaca', 'Cambambe', 'Golungo Alto', 'Lucala'] },
-    'cuanza-sul': { nome: 'Cuanza Sul', municipios: ['Sumbe', 'Porto Amboim', 'Amboim', 'Cassongue', 'Libolo', 'Quibala'] },
+    'cuanza-norte': { nome: 'Cuanza Norte', municipios: ["N'dalatando", 'Ambaca', 'Cambambe', 'Golungo Alto'] },
+    'cuanza-sul': { nome: 'Cuanza Sul', municipios: ['Sumbe', 'Porto Amboim', 'Amboim', 'Cassongue', 'Libolo'] },
     'cunene': { nome: 'Cunene', municipios: ['Ondjiva', 'Cuanhama', 'Namacunde', 'Ombadja', 'Cahama'] },
-    'huambo': { nome: 'Huambo', municipios: ['Huambo', 'Caála', 'Bailundo', 'Ekunha', 'Londuimbali', 'Longonjo'] },
-    'huila': { nome: 'Huíla', municipios: ['Lubango', 'Humpata', 'Chibia', 'Matala', 'Caconda', 'Caluquembe'] },
+    'huambo': { nome: 'Huambo', municipios: ['Huambo', 'Caála', 'Bailundo', 'Ekunha', 'Londuimbali'] },
+    'huila': { nome: 'Huíla', municipios: ['Lubango', 'Humpata', 'Chibia', 'Matala', 'Caconda'] },
     'icolo-e-bengo': { nome: 'Icolo e Bengo', municipios: ['Catete', 'Bom Jesus', 'Cabiri', 'Cabo Ledo', 'Calumbo', 'Quiçama', 'Sequele'] },
-    'luanda': { nome: 'Luanda', municipios: ['Luanda', 'Belas', 'Cacuaco', 'Cazenga', 'Viana', 'Icolo', 'Kilamba Kiaxi', 'Talatona', 'Samba', 'Rangel', 'Maianga', 'Ingombota', 'Sambizanga'] },
-    'lunda-norte': { nome: 'Lunda Norte', municipios: ['Dundo', 'Chitato', 'Cambulo', 'Capenda-Camulemba', 'Cuango'] },
+    'luanda': { nome: 'Luanda', municipios: ['Luanda', 'Belas', 'Cacuaco', 'Cazenga', 'Viana', 'Kilamba Kiaxi', 'Talatona', 'Samba', 'Rangel', 'Maianga', 'Ingombota', 'Sambizanga'] },
+    'lunda-norte': { nome: 'Lunda Norte', municipios: ['Dundo', 'Chitato', 'Cambulo', 'Cuango'] },
     'lunda-sul': { nome: 'Lunda Sul', municipios: ['Saurimo', 'Cacolo', 'Dala', 'Muconda'] },
-    'malanje': { nome: 'Malanje', municipios: ['Malanje', 'Cacuso', 'Calandula', 'Cangandala', 'Kunda-dia-Baze'] },
-    'moxico': { nome: 'Moxico', municipios: ['Luena', 'Cameia', 'Léua', 'Luchazes', 'Alto Zambeze'] },
+    'malanje': { nome: 'Malanje', municipios: ['Malanje', 'Cacuso', 'Calandula', 'Cangandala'] },
+    'moxico': { nome: 'Moxico', municipios: ['Luena', 'Cameia', 'Léua', 'Luchazes'] },
     'moxico-leste': { nome: 'Moxico Leste', municipios: ['Cazombo', 'Bundas', 'Lumbala Nguimbo'] },
-    'namibe': { nome: 'Namibe', municipios: ['Moçâmedes', 'Tômbwa', 'Bibala', 'Camucuio', 'Virei'] },
-    'uige': { nome: 'Uíge', municipios: ['Uíge', 'Negage', 'Bembe', 'Damba', 'Maquela do Zombo', 'Sanza Pombo'] },
-    'zaire': { nome: 'Zaire', municipios: ['Mbanza Kongo', 'Soyo', 'Nzeto', 'Cuimba', 'Nöqui'] }
+    'namibe': { nome: 'Namibe', municipios: ['Moçâmedes', 'Tômbwa', 'Bibala', 'Camucuio'] },
+    'uige': { nome: 'Uíge', municipios: ['Uíge', 'Negage', 'Bembe', 'Damba', 'Maquela do Zombo'] },
+    'zaire': { nome: 'Zaire', municipios: ['Mbanza Kongo', 'Soyo', 'Nzeto', 'Cuimba'] }
+  };
+
+  // Categorias alinhadas com a tabela reportes_angola
+  const CAT = {
+    atm: 'atm',
+    farmacia: 'farmacia',
+    luz_agua: 'luz_agua',
+    cesta: 'cesta'
   };
 
   const ATM_STATUS_LABEL = {
@@ -58,7 +67,7 @@
   // ========== ESTADO ==========
   let provincia = localStorage.getItem('fa_provincia') || 'luanda';
   let municipio = localStorage.getItem('fa_municipio') || '';
-  let activeFilter = null;
+  let activeFilter = null; // 'atm' | 'farmacia' | 'luz_agua' | 'cesta' | null
   let searchQuery = '';
   let selectedType = null;
   let selectedBanco = null;
@@ -76,18 +85,18 @@
     const map = {
       atm: '🏧 ATM / Multicaixa',
       farmacia: '💊 Farmácia de Turno',
-      energia: '⚡ Falta de Energia',
+      luz_agua: '⚡ Falta de Luz / Água',
+      cesta: '🛒 Documentos & Cesta',
+      energia: '⚡ Falta de Luz / Água',
       agua: '💧 Falta de Água',
-      combustivel: '⛽ Combustível',
-      preco: '🛒 Cesta Básica',
-      docs: '📄 Documentos'
+      preco: '🛒 Cesta Básica'
     };
     return map[cat] || cat;
   }
 
   function badgeClass(cat) {
-    if (cat === 'energia' || cat === 'agua') return 'badge-utilidade';
-    if (cat === 'docs') return 'badge-docs';
+    if (cat === 'luz_agua' || cat === 'energia' || cat === 'agua') return 'badge-utilidade';
+    if (cat === 'cesta' || cat === 'preco' || cat === 'docs') return 'badge-docs';
     return 'badge-' + cat;
   }
 
@@ -121,79 +130,234 @@
       .replace(/"/g, '&quot;');
   }
 
-  // ========== DADOS DEMO (4 exemplos — podem ser apagados) ==========
+  // ========== ANTI-SPAM (1 reporte / 2 min) ==========
+  const SPAM_KEY = 'fa_last_report_ts';
+  const SPAM_MS = 2 * 60 * 1000;
+
+  function podeEnviarReporte() {
+    const last = parseInt(localStorage.getItem(SPAM_KEY) || '0', 10);
+    if (!last) return true;
+    return Date.now() - last >= SPAM_MS;
+  }
+
+  function marcarEnvioReporte() {
+    localStorage.setItem(SPAM_KEY, String(Date.now()));
+  }
+
+  function mostrarToastSpam() {
+    const el = document.getElementById('toast-spam');
+    if (!el) return;
+    const last = parseInt(localStorage.getItem(SPAM_KEY) || '0', 10);
+    const wait = Math.max(1, Math.ceil((SPAM_MS - (Date.now() - last)) / 60000));
+    el.textContent = 'Aguarde cerca de ' + wait + ' min antes de publicar outro reporte. Assim protegemos a comunidade de spam.';
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 4000);
+  }
+
+  // ========== RPC CLIQUE ==========
+  async function registrarClique(tabela, itemId) {
+    if (!sb || !itemId) return;
+    try {
+      await sb.rpc('registrar_clique', {
+        tabela: tabela,
+        item_id: String(itemId)
+      });
+    } catch (err) {
+      console.warn('registrar_clique falhou', err);
+    }
+  }
+
+  // ========== BANNER ==========
+  async function carregarBanner() {
+    const box = document.getElementById('sponsor-banner');
+    if (!box) return;
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    box.removeAttribute('data-id');
+    box.onclick = null;
+
+    if (!sb) return;
+
+    try {
+      const { data, error } = await sb
+        .from('banners_patrocinados')
+        .select('*')
+        .eq('ativo', true)
+        .or('provincia.eq.' + provincia + ',provincia.eq.TODAS')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      if (error) throw error;
+      if (!data || !data.length) return;
+
+      const b = data[0];
+      const link = b.link_destino || b.link_url || '#';
+      box.dataset.id = b.id || '';
+      if (b.imagem_url) {
+        box.innerHTML = '<img src="' + escapeHtml(b.imagem_url) + '" alt="' + escapeHtml(b.titulo || 'Publicidade') + '">';
+      } else {
+        box.innerHTML = '<div class="sponsor-fallback">' + escapeHtml(b.titulo || 'Destaque') + '</div>';
+      }
+      box.classList.remove('hidden');
+      box.onclick = async (e) => {
+        e.preventDefault();
+        await registrarClique('banners', b.id);
+        if (link && link !== '#') window.open(link, '_blank', 'noopener');
+      };
+    } catch (err) {
+      console.warn('Banner indisponível', err);
+    }
+  }
+
+  // ========== DESTAQUES (exclui categoria afiliado) ==========
+  async function carregarDestaques() {
+    if (!sb) return [];
+    try {
+      const { data, error } = await sb
+        .from('parceiros_destaque')
+        .select('*')
+        .eq('ativo', true)
+        .limit(20);
+      if (error) throw error;
+      let list = (data || []).filter((p) => p.categoria !== 'afiliado');
+
+      list = list.filter((p) => {
+        const okProv = !p.provincia || p.provincia === 'TODAS' || p.provincia === provincia ||
+          (GEO[provincia] && p.provincia === GEO[provincia].nome);
+        const okMun = !municipio || !p.municipio ||
+          String(p.municipio).toLowerCase().includes(municipio.toLowerCase());
+        const okCat = !activeFilter || !p.categoria || p.categoria === activeFilter ||
+          (activeFilter === 'luz_agua' && (p.categoria === 'luz_agua' || p.categoria === 'energia' || p.categoria === 'agua')) ||
+          (activeFilter === 'cesta' && (p.categoria === 'cesta' || p.categoria === 'docs' || p.categoria === 'preco'));
+        return okProv && okMun && okCat;
+      });
+      return list.slice(0, 2);
+    } catch (err) {
+      console.warn('Destaques indisponíveis', err);
+      return [];
+    }
+  }
+
+  // ========== AFILIADO (faixa de ação rápida) ==========
+  async function carregarAfiliado() {
+    const bar = document.getElementById('afiliado-bar');
+    if (!bar) return;
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
+    if (!sb || !activeFilter) return;
+
+    try {
+      const { data, error } = await sb
+        .from('parceiros_destaque')
+        .select('*')
+        .eq('ativo', true)
+        .eq('categoria', 'afiliado')
+        .limit(10);
+      if (error) throw error;
+      let list = data || [];
+      list = list.filter((p) => {
+        const okProv = !p.provincia || p.provincia === 'TODAS' || p.provincia === provincia ||
+          (GEO[provincia] && p.provincia === GEO[provincia].nome);
+        return okProv;
+      });
+      // preferir afiliado da mesma “área” do filtro
+      const match = list.find((p) => p.subcategoria === activeFilter || p.filtro === activeFilter) || list[0];
+      if (!match) return;
+
+      const wa = match.link_whatsapp || (match.whatsapp
+        ? ('https://wa.me/' + String(match.whatsapp).replace(/\D/g, ''))
+        : match.link_url || '#');
+
+      bar.innerHTML =
+        '<div class="afiliado-inner">' +
+          '<span class="afiliado-text">' + escapeHtml(match.nome || match.titulo || 'Serviço parceiro') +
+            (match.descricao ? ' — ' + escapeHtml(match.descricao) : '') +
+          '</span>' +
+          '<button type="button" class="btn-afiliado" data-id="' + escapeHtml(match.id || '') + '" data-link="' + escapeHtml(wa) + '">Contactar</button>' +
+        '</div>';
+      bar.classList.remove('hidden');
+      const btn = bar.querySelector('.btn-afiliado');
+      if (btn) {
+        btn.addEventListener('click', async () => {
+          await registrarClique('parceiros', btn.dataset.id);
+          const link = btn.dataset.link;
+          if (link && link !== '#') window.open(link, '_blank', 'noopener');
+        });
+      }
+    } catch (err) {
+      console.warn('Afiliado indisponível', err);
+    }
+  }
+
+  function htmlDestaque(p) {
+    const link = p.link_whatsapp || (p.whatsapp
+      ? ('https://wa.me/' + String(p.whatsapp).replace(/\D/g, ''))
+      : (p.link_url || '#'));
+    return (
+      '<article class="destaque-card" data-destaque-id="' + escapeHtml(p.id || '') + '">' +
+        '<span class="tag">Destaque Local</span>' +
+        '<h3>' + escapeHtml(p.nome || p.titulo || 'Parceiro local') + '</h3>' +
+        '<p>' + escapeHtml(p.descricao || p.morada || '') + '</p>' +
+        '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>' +
+      '</article>'
+    );
+  }
+
+  // ========== DADOS DEMO ==========
   function seedDemoSeVazio() {
     const key = 'fa_alertas';
     let all = {};
     try { all = JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { all = {}; }
-    if (all.__seeded) return;
+    if (all.__seeded_v2) return;
     const now = Date.now();
     const demos = [
       {
-        id: 'demo_1',
-        provincia: 'luanda',
-        municipio_bairro: 'Viana — Centro',
-        categoria: 'atm',
-        subtipo_banco: 'BAI',
+        id: 'demo_1', provincia: 'luanda', municipio: 'Viana',
+        municipio_bairro: 'ATM BAI junto ao mercado do Viana',
+        categoria: 'atm', subtipo_banco: 'BAI',
         status_detalhe: 'com_dinheiro_fila_curta',
-        fonte_declarada: 'comunitaria',
-        confirmacoes: 2,
-        created_at: new Date(now - 12 * 60000).toISOString(),
-        demo: true
+        fonte_declarada: 'comunitaria', confirmacoes: 2,
+        created_at: new Date(now - 12 * 60000).toISOString(), demo: true
       },
       {
-        id: 'demo_2',
-        provincia: 'luanda',
-        municipio_bairro: 'Maianga',
-        categoria: 'farmacia',
-        subtipo_banco: null,
+        id: 'demo_2', provincia: 'luanda', municipio: 'Maianga',
+        municipio_bairro: 'Farmácia perto da Praça da Independência',
+        categoria: 'farmacia', subtipo_banco: null,
         status_detalhe: 'Farmácia de turno aberta até 22h',
-        fonte_declarada: 'comunitaria',
-        confirmacoes: 4,
-        created_at: new Date(now - 35 * 60000).toISOString(),
-        demo: true
+        fonte_declarada: 'comunitaria', confirmacoes: 4,
+        created_at: new Date(now - 35 * 60000).toISOString(), demo: true
       },
       {
-        id: 'demo_3',
-        provincia: 'luanda',
-        municipio_bairro: 'Cazenga',
-        categoria: 'energia',
-        subtipo_banco: null,
+        id: 'demo_3', provincia: 'luanda', municipio: 'Cazenga',
+        municipio_bairro: 'Zona do Cassequel',
+        categoria: 'luz_agua', subtipo_banco: null,
         status_detalhe: 'Corte de energia desde as 14h',
-        fonte_declarada: 'comunitaria',
-        confirmacoes: 1,
-        created_at: new Date(now - 55 * 60000).toISOString(),
-        demo: true
+        fonte_declarada: 'comunitaria', confirmacoes: 1,
+        created_at: new Date(now - 55 * 60000).toISOString(), demo: true
       },
       {
-        id: 'demo_4',
-        provincia: 'benguela',
-        municipio_bairro: 'Lobito — Restinga',
-        categoria: 'agua',
-        subtipo_banco: null,
+        id: 'demo_4', provincia: 'benguela', municipio: 'Lobito',
+        municipio_bairro: 'Restinga — perto das bombas',
+        categoria: 'luz_agua', subtipo_banco: null,
         status_detalhe: 'Falta de água no bairro',
-        fonte_declarada: 'comunitaria',
-        confirmacoes: 3,
-        created_at: new Date(now - 90 * 60000).toISOString(),
-        demo: true
+        fonte_declarada: 'comunitaria', confirmacoes: 3,
+        created_at: new Date(now - 90 * 60000).toISOString(), demo: true
       }
     ];
     demos.forEach((d) => {
       if (!all[d.provincia]) all[d.provincia] = [];
-      const exists = all[d.provincia].some((x) => x.id === d.id);
-      if (!exists) all[d.provincia].push(d);
+      if (!all[d.provincia].some((x) => x.id === d.id)) all[d.provincia].push(d);
     });
-    all.__seeded = true;
+    all.__seeded_v2 = true;
     localStorage.setItem(key, JSON.stringify(all));
   }
 
-  // ========== SUPABASE / LOCAL ==========
+  // ========== SUPABASE reportes_angola ==========
   async function carregarReportes(provinciaKey) {
     if (sb) {
       try {
         const { data, error } = await sb
           .from('reportes_angola')
-          .select('*')
+          .select('id, provincia, municipio, municipio_bairro, categoria, subtipo_banco, status_detalhe, confirmacoes, created_at, fonte_declarada')
           .eq('provincia', provinciaKey)
           .order('created_at', { ascending: false })
           .limit(80);
@@ -216,9 +380,11 @@
   }
 
   async function enviarReporte(payload) {
+    // payload: provincia, municipio, municipio_bairro, categoria, subtipo_banco, status_detalhe
     const localRow = {
       id: 'local_' + Date.now(),
       provincia: payload.provincia,
+      municipio: payload.municipio || '',
       municipio_bairro: payload.municipio_bairro,
       categoria: payload.categoria,
       subtipo_banco: payload.subtipo_banco || null,
@@ -234,14 +400,14 @@
           .from('reportes_angola')
           .insert([{
             provincia: payload.provincia,
+            municipio: payload.municipio || null,
             municipio_bairro: payload.municipio_bairro,
             categoria: payload.categoria,
             subtipo_banco: payload.subtipo_banco || null,
             status_detalhe: payload.status_detalhe || null,
-            fonte_declarada: 'comunitaria',
             confirmacoes: 1
           }])
-          .select('*')
+          .select('id, provincia, municipio, municipio_bairro, categoria, subtipo_banco, status_detalhe, confirmacoes, created_at')
           .single();
         if (error) throw error;
         const all = JSON.parse(localStorage.getItem('fa_alertas') || '{}');
@@ -271,7 +437,10 @@
     }
     if (sb && item && !String(id).startsWith('local_') && !String(id).startsWith('demo_')) {
       try {
-        await sb.from('reportes_angola').update({ confirmacoes: item.confirmacoes }).eq('id', id);
+        await sb
+          .from('reportes_angola')
+          .update({ confirmacoes: item.confirmacoes })
+          .eq('id', id);
       } catch (err) {
         console.warn('Confirmação remota falhou', err);
       }
@@ -284,22 +453,25 @@
     let out = lista.slice();
     if (municipio) {
       const m = municipio.toLowerCase();
-      out = out.filter((r) => (r.municipio_bairro || '').toLowerCase().includes(m));
+      out = out.filter((r) =>
+        (r.municipio || '').toLowerCase().includes(m) ||
+        (r.municipio_bairro || '').toLowerCase().includes(m)
+      );
     }
     if (activeFilter === 'atm') out = out.filter((r) => r.categoria === 'atm');
     else if (activeFilter === 'farmacia') out = out.filter((r) => r.categoria === 'farmacia');
-    else if (activeFilter === 'utilidade') out = out.filter((r) => r.categoria === 'energia' || r.categoria === 'agua');
-    else if (activeFilter === 'docs') out = out.filter((r) => r.categoria === 'preco' || r.categoria === 'docs');
+    else if (activeFilter === 'luz_agua') {
+      out = out.filter((r) => r.categoria === 'luz_agua' || r.categoria === 'energia' || r.categoria === 'agua');
+    } else if (activeFilter === 'cesta') {
+      out = out.filter((r) => r.categoria === 'cesta' || r.categoria === 'preco' || r.categoria === 'docs');
+    }
 
     if (searchQuery) {
       const q = searchQuery;
       out = out.filter((r) => {
         const blob = [
-          r.categoria,
-          r.municipio_bairro,
-          r.status_detalhe,
-          r.subtipo_banco,
-          textoReporte(r)
+          r.categoria, r.municipio, r.municipio_bairro,
+          r.status_detalhe, r.subtipo_banco, textoReporte(r)
         ].join(' ').toLowerCase();
         return blob.includes(q);
       });
@@ -307,10 +479,11 @@
     return out.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   }
 
-  // ========== RENDER REPORT CARD ==========
+  // ========== RENDER ==========
   function htmlReporte(r) {
     const verified = (r.confirmacoes || 0) >= 3;
     const fresh = tempoRelativo(r.created_at);
+    const localTxt = [r.municipio, r.municipio_bairro].filter(Boolean).join(' — ');
     return (
       '<article class="report" data-id="' + r.id + '">' +
         '<div class="type-row">' +
@@ -320,13 +493,13 @@
         '</div>' +
         '<div class="info">' + escapeHtml(textoReporte(r)) + '</div>' +
         '<div class="meta">' +
-          escapeHtml(r.municipio_bairro || '—') +
+          escapeHtml(localTxt || '—') +
           (fresh ? ' · ' + fresh : '') +
           ' · ' + (r.confirmacoes || 0) + ' confirmações' +
           (r.demo ? ' <span class="demo-tag">exemplo demonstrativo</span>' : '') +
         '</div>' +
         '<div class="footer">' +
-          '<span style="font-size:0.75rem;color:#64748b">Fonte: colaborativo (sujeito a alteração)</span>' +
+          '<span style="font-size:0.75rem;color:#64748b">Fonte: colaborativo anónimo (Lei n.º 22/11)</span>' +
           '<div style="display:flex;gap:6px;align-items:center">' +
             '<button class="btn-flag" data-id="' + r.id + '" title="Denunciar" aria-label="Denunciar">🚩</button>' +
             '<button class="btn-confirm" data-id="' + r.id + '">Confirmar que continua assim</button>' +
@@ -356,43 +529,58 @@
         }
       });
     });
+    container.querySelectorAll('.btn-destaque').forEach((a) => {
+      a.addEventListener('click', () => {
+        registrarClique('parceiros', a.dataset.destaqueId);
+      });
+    });
   }
 
   async function refreshFeeds() {
     reportes = await carregarReportes(provincia);
-    renderInicio();
+    await carregarBanner();
+    await renderInicio();
     renderRadar();
   }
 
-  function renderInicio() {
+  async function renderInicio() {
     const lista = filtrarLista(reportes);
     const el = $('#feed-inicio');
-    if (!lista.length) {
-      el.innerHTML = '<div class="empty"><strong>Sem reportes para este filtro.</strong>Toca no + no Radar para publicar o primeiro.</div>';
+    const destaques = await carregarDestaques();
+    await carregarAfiliado();
+
+    let html = destaques.map(htmlDestaque).join('');
+    if (!lista.length && !destaques.length) {
+      el.innerHTML = html + '<div class="empty"><strong>Sem reportes para este filtro.</strong>Toca no + no Radar para publicar o primeiro.</div>';
       return;
     }
-    el.innerHTML = lista.map(htmlReporte).join('');
+    html += lista.map(htmlReporte).join('');
+    el.innerHTML = html;
     bindReportActions(el);
   }
 
   function renderRadar() {
     const lista = filtrarLista(reportes);
     const atmOk = reportes.filter((r) => r.categoria === 'atm' && String(r.status_detalhe || '').includes('com_dinheiro')).length;
-    const cortes = reportes.filter((r) => r.categoria === 'energia' || r.categoria === 'agua').length;
+    const cortes = reportes.filter((r) => r.categoria === 'luz_agua' || r.categoria === 'energia' || r.categoria === 'agua').length;
     const farms = reportes.filter((r) => r.categoria === 'farmacia').length;
     const total = reportes.length;
 
-    $('#radar-resumo').innerHTML =
-      '<div class="resumo-card"><h3>ATMs com dinheiro</h3><div class="num">' + atmOk + '</div><p>Reportes ativos na província</p></div>' +
-      '<div class="resumo-card"><h3>Cortes luz/água</h3><div class="num">' + cortes + '</div><p>Alertas na região</p></div>' +
-      '<div class="resumo-card"><h3>Farmácias</h3><div class="num">' + farms + '</div><p>Turnos reportados</p></div>' +
-      '<div class="resumo-card"><h3>Total alertas</h3><div class="num">' + total + '</div><p>' + nomeProvincia(provincia) + '</p></div>';
+    const resumo = $('#radar-resumo');
+    if (resumo) {
+      resumo.innerHTML =
+        '<div class="resumo-card"><h3>ATMs com dinheiro</h3><div class="num">' + atmOk + '</div><p>Reportes ativos na província</p></div>' +
+        '<div class="resumo-card"><h3>Cortes luz/água</h3><div class="num">' + cortes + '</div><p>Alertas na região</p></div>' +
+        '<div class="resumo-card"><h3>Farmácias</h3><div class="num">' + farms + '</div><p>Turnos reportados</p></div>' +
+        '<div class="resumo-card"><h3>Total alertas</h3><div class="num">' + total + '</div><p>' + nomeProvincia(provincia) + '</p></div>';
+    }
 
     const feed = $('#feed-radar');
+    if (!feed) return;
     if (!lista.length) {
       feed.innerHTML =
         '<div class="empty"><strong>Sem alertas recentes em ' + escapeHtml(nomeProvincia(provincia)) + '.</strong>' +
-        'Toca no + para partilhar informação útil.' +
+        'Toca no + para partilhar informação útil (anónima).' +
         (!USE_SUPABASE ? '<br><span class="demo-tag">Modo demonstração — dados neste dispositivo</span>' : '') +
         '</div>';
       return;
@@ -404,6 +592,7 @@
   // ========== SELECTORES ==========
   function preencherProvincias() {
     const sel = $('#provincia');
+    if (!sel) return;
     const keys = Object.keys(GEO).sort((a, b) => GEO[a].nome.localeCompare(GEO[b].nome, 'pt'));
     sel.innerHTML = keys.map((k) =>
       '<option value="' + k + '"' + (k === provincia ? ' selected' : '') + '>' + GEO[k].nome + '</option>'
@@ -412,6 +601,7 @@
 
   function preencherMunicipios() {
     const sel = $('#municipio');
+    if (!sel) return;
     const lista = (GEO[provincia] && GEO[provincia].municipios) || [];
     sel.innerHTML =
       '<option value="">Todos os municípios</option>' +
@@ -420,17 +610,19 @@
       ).join('');
   }
 
-  // ========== MODAL ==========
+  // ========== MODAL (sem dados pessoais — Lei 22/11) ==========
   function openModal() {
     selectedType = null;
     selectedBanco = null;
     selectedAtmStatus = null;
-    $('#alert-local').value = municipio || '';
+    $('#alert-local').value = '';
     $('#alert-nota').value = '';
     $('#btn-publish').disabled = true;
     $$('#alert-type .chip, #atm-banco .chip, #atm-status .chip').forEach((c) => c.classList.remove('selected'));
-    $('#atm-fields').classList.add('hidden');
-    $('#modal-provincia').textContent = nomeProvincia(provincia);
+    const atmF = $('#atm-fields');
+    if (atmF) atmF.classList.add('hidden');
+    const mp = $('#modal-provincia');
+    if (mp) mp.textContent = nomeProvincia(provincia) + (municipio ? ' / ' + municipio : '');
     $('#modal').classList.remove('hidden');
   }
 
@@ -446,27 +638,36 @@
   }
 
   async function publish() {
-    const local = ($('#alert-local').value || '').trim();
+    if (!podeEnviarReporte()) {
+      mostrarToastSpam();
+      return;
+    }
+    const refPublica = ($('#alert-local').value || '').trim();
     const nota = ($('#alert-nota').value || '').trim();
-    if (!selectedType || local.length < 2) return;
+    if (!selectedType || refPublica.length < 2) return;
     if (selectedType === 'atm' && (!selectedBanco || !selectedAtmStatus)) return;
+
+    // Mapear tipo do modal para categoria da BD
+    let categoria = selectedType;
+    if (selectedType === 'energia' || selectedType === 'agua') categoria = 'luz_agua';
+    if (selectedType === 'preco' || selectedType === 'docs') categoria = 'cesta';
 
     let status = nota || null;
     let banco = null;
     if (selectedType === 'atm') {
       banco = selectedBanco;
       status = selectedAtmStatus;
-    } else if (nota) {
-      status = nota;
     }
 
     await enviarReporte({
       provincia: provincia,
-      municipio_bairro: local + (nota && selectedType === 'atm' ? ' — ' + nota : ''),
-      categoria: selectedType,
+      municipio: municipio || null,
+      municipio_bairro: refPublica,
+      categoria: categoria,
       subtipo_banco: banco,
       status_detalhe: status
     });
+    marcarEnvioReporte();
 
     closeModal();
     await refreshFeeds();
@@ -478,22 +679,31 @@
   function switchTab(name) {
     $$('.tab').forEach((t) => t.classList.remove('active'));
     $$('.nav-btn').forEach((b) => b.classList.remove('active'));
-    $('#tab-' + name).classList.add('active');
-    $('.nav-btn[data-tab="' + name + '"]').classList.add('active');
+    const tab = $('#tab-' + name);
+    const btn = $('.nav-btn[data-tab="' + name + '"]');
+    if (tab) tab.classList.add('active');
+    if (btn) btn.classList.add('active');
     if (name === 'inicio') renderInicio();
     if (name === 'radar') renderRadar();
   }
 
   function setFilter(filter) {
-    if (activeFilter === filter) {
-      activeFilter = null;
-    } else {
-      activeFilter = filter;
-    }
+    // data-filter no HTML pode ser utilidade/docs — normalizar
+    let f = filter;
+    if (f === 'utilidade') f = 'luz_agua';
+    if (f === 'docs') f = 'cesta';
+
+    if (activeFilter === f) activeFilter = null;
+    else activeFilter = f;
+
     $$('.feature-card').forEach((c) => {
-      c.classList.toggle('selected', c.dataset.filter === activeFilter);
+      const cf = c.dataset.filter === 'utilidade' ? 'luz_agua'
+        : c.dataset.filter === 'docs' ? 'cesta'
+        : c.dataset.filter;
+      c.classList.toggle('selected', cf === activeFilter);
     });
-    $('#btn-clear-filter').classList.toggle('hidden', !activeFilter);
+    const clr = $('#btn-clear-filter');
+    if (clr) clr.classList.toggle('hidden', !activeFilter);
     renderInicio();
   }
 
@@ -503,47 +713,61 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    $('#provincia').addEventListener('change', async (e) => {
-      provincia = e.target.value;
-      municipio = '';
-      localStorage.setItem('fa_provincia', provincia);
-      localStorage.setItem('fa_municipio', '');
-      preencherMunicipios();
-      await refreshFeeds();
-    });
+    const selP = $('#provincia');
+    if (selP) {
+      selP.addEventListener('change', async (e) => {
+        provincia = e.target.value;
+        municipio = '';
+        localStorage.setItem('fa_provincia', provincia);
+        localStorage.setItem('fa_municipio', '');
+        preencherMunicipios();
+        await refreshFeeds();
+      });
+    }
 
-    $('#municipio').addEventListener('change', (e) => {
-      municipio = e.target.value;
-      localStorage.setItem('fa_municipio', municipio);
-      renderInicio();
-      renderRadar();
-    });
+    const selM = $('#municipio');
+    if (selM) {
+      selM.addEventListener('change', (e) => {
+        municipio = e.target.value;
+        localStorage.setItem('fa_municipio', municipio);
+        renderInicio();
+        renderRadar();
+      });
+    }
 
     let debounce;
-    $('#search').addEventListener('input', (e) => {
-      clearTimeout(debounce);
-      debounce = setTimeout(() => {
-        searchQuery = (e.target.value || '').trim().toLowerCase();
-        renderInicio();
-      }, 150);
-    });
+    const search = $('#search');
+    if (search) {
+      search.addEventListener('input', (e) => {
+        clearTimeout(debounce);
+        debounce = setTimeout(() => {
+          searchQuery = (e.target.value || '').trim().toLowerCase();
+          renderInicio();
+        }, 150);
+      });
+    }
 
     $$('.feature-card').forEach((card) => {
       card.addEventListener('click', () => setFilter(card.dataset.filter));
     });
 
-    $('#btn-clear-filter').addEventListener('click', () => setFilter(activeFilter));
+    const clr = $('#btn-clear-filter');
+    if (clr) clr.addEventListener('click', () => setFilter(activeFilter));
 
-    $('#btn-add').addEventListener('click', openModal);
-    $('#btn-cancel').addEventListener('click', closeModal);
-    $('#btn-publish').addEventListener('click', publish);
+    const add = $('#btn-add');
+    if (add) add.addEventListener('click', openModal);
+    const cancel = $('#btn-cancel');
+    if (cancel) cancel.addEventListener('click', closeModal);
+    const pub = $('#btn-publish');
+    if (pub) pub.addEventListener('click', publish);
 
     $$('#alert-type .chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         $$('#alert-type .chip').forEach((c) => c.classList.remove('selected'));
         chip.classList.add('selected');
         selectedType = chip.dataset.type;
-        $('#atm-fields').classList.toggle('hidden', selectedType !== 'atm');
+        const atmF = $('#atm-fields');
+        if (atmF) atmF.classList.toggle('hidden', selectedType !== 'atm');
         updatePublishBtn();
       });
     });
@@ -566,17 +790,26 @@
       });
     });
 
-    $('#alert-local').addEventListener('input', updatePublishBtn);
+    const localIn = $('#alert-local');
+    if (localIn) localIn.addEventListener('input', updatePublishBtn);
 
-    $('#modal').addEventListener('click', (e) => {
-      if (e.target === $('#modal')) closeModal();
-    });
+    const modal = $('#modal');
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
 
-    $('#btn-about').addEventListener('click', () => $('#modal-about').classList.remove('hidden'));
-    $('#btn-about-close').addEventListener('click', () => $('#modal-about').classList.add('hidden'));
-    $('#modal-about').addEventListener('click', (e) => {
-      if (e.target === $('#modal-about')) $('#modal-about').classList.add('hidden');
-    });
+    const about = $('#btn-about');
+    if (about) about.addEventListener('click', () => $('#modal-about').classList.remove('hidden'));
+    const aboutClose = $('#btn-about-close');
+    if (aboutClose) aboutClose.addEventListener('click', () => $('#modal-about').classList.add('hidden'));
+    const modalAbout = $('#modal-about');
+    if (modalAbout) {
+      modalAbout.addEventListener('click', (e) => {
+        if (e.target === modalAbout) modalAbout.classList.add('hidden');
+      });
+    }
   }
 
   async function init() {

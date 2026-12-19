@@ -16,7 +16,7 @@
 <body>
   <header class="top-bar">
     <div class="brand">
-      <img src="logo.png" alt="FacilitAngola" class="logo-img" height="48">
+      <img src="logo.png" alt="FacilitAngola" class="logo-img" height="54">
     </div>
     <div class="selectors">
       <select id="provincia" aria-label="Província"></select>
@@ -29,6 +29,8 @@
       <div class="search-wrap">
         <input type="search" id="search" placeholder="O que precisas resolver hoje?" autocomplete="off" enterkeyhint="search">
       </div>
+
+      <a id="sponsor-banner" class="sponsor-banner hidden" href="#" target="_blank" rel="noopener sponsored"></a>
 
       <div class="feature-cards">
         <button type="button" class="feature-card card-atm" data-filter="atm">
@@ -52,6 +54,8 @@
           <span class="feature-sub">BI, NIF e preços</span>
         </button>
       </div>
+
+      <div id="afiliado-bar" class="afiliado-bar hidden"></div>
 
       <div class="section-head">
         <h2>Últimos Reportes</h2>
@@ -122,6 +126,18 @@
           </ul>
         </article>
       </div>
+      <article class="guia-card b2b-card">
+        <h3>Para Empresas e Instituições</h3>
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:10px">
+          Marcas e gestores podem solicitar relatórios estatísticos urbanos agregados
+          (conformes à Lei n.º 22/11 — sem dados pessoais). Contacte a equipa comercial.
+        </p>
+        <a class="btn-mini" style="background:#CE1126" href="https://wa.me/244900000000" target="_blank" rel="noopener">WhatsApp comercial</a>
+      </article>
+      <article class="privacy-card">
+        <h3>Privacidade e Dados (Lei n.º 22/11)</h3>
+        <p>O FacilitAngola não recolhe nem vende dados pessoais dos utilizadores. Os reportes são anónimos e usados exclusivamente para utilidade pública e estatísticas urbanas agregadas. Não pedimos nome, BI, telefone nem localização GPS da residência.</p>
+      </article>
       <button type="button" id="btn-about" class="link-about">Sobre, Fontes &amp; Privacidade</button>
     </section>
   </main>
@@ -145,10 +161,8 @@
       <div class="chip-group" id="alert-type">
         <button type="button" class="chip" data-type="atm">🏧 ATM</button>
         <button type="button" class="chip" data-type="farmacia">💊 Farmácia</button>
-        <button type="button" class="chip" data-type="energia">⚡ Energia</button>
-        <button type="button" class="chip" data-type="agua">💧 Água</button>
-        <button type="button" class="chip" data-type="combustivel">⛽ Combustível</button>
-        <button type="button" class="chip" data-type="preco">🛒 Preço</button>
+        <button type="button" class="chip" data-type="luz_agua">⚡ Luz / Água</button>
+        <button type="button" class="chip" data-type="cesta">🛒 Cesta / Docs</button>
       </div>
       <div id="atm-fields" class="extra-fields hidden">
         <p class="step-label">Banco</p>
@@ -170,10 +184,10 @@
         </div>
       </div>
       <p class="step-label">Local (município / bairro)</p>
-      <input type="text" id="alert-local" class="modal-input" placeholder="Ex: Viana, Maianga, Restinga…" maxlength="80" autocomplete="off">
+      <input type="text" id="alert-local" class="modal-input" placeholder="Referência pública — ex: ATM BAI junto ao mercado" maxlength="80" autocomplete="off">
       <p class="step-label">Descrição (opcional)</p>
       <input type="text" id="alert-nota" class="modal-input" placeholder="Detalhe rápido…" maxlength="140" autocomplete="off">
-      <p class="source-hint">Fonte: reporte colaborativo (sujeito a alteração). Província: <strong id="modal-provincia"></strong></p>
+      <p class="source-hint">Apenas dados públicos e anónimos (sem nome, BI, telefone ou GPS). Província: <strong id="modal-provincia"></strong></p>
       <button id="btn-publish" class="btn-primary" disabled>Publicar</button>
       <button id="btn-cancel" class="btn-secondary">Cancelar</button>
     </div>
@@ -198,6 +212,8 @@
       <button id="btn-about-close" class="btn-primary">Fechar</button>
     </div>
   </div>
+
+  <div id="toast-spam" class="toast-spam hidden" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="app.js"></script>

@@ -62,3 +62,61 @@ create policy "Atualizar confirmações"
 
 -- Nota: em produção recomenda-se restringir UPDATE apenas à coluna confirmacoes
 -- via função RPC (security definer) em vez de update direto na tabela.
+
+-- ========== Banners patrocinados ==========
+create table if not exists public.banners_patrocinados (
+  id uuid primary key default gen_random_uuid(),
+  titulo text,
+  imagem_url text,
+  link_url text not null,
+  provincia text not null default 'TODAS',
+  ativo boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.banners_patrocinados enable row level security;
+drop policy if exists "Leitura banners" on public.banners_patrocinados;
+create policy "Leitura banners" on public.banners_patrocinados
+  for select to anon, authenticated using (ativo = true);
+
+-- ========== Parceiros destaque ==========
+create table if not exists public.parceiros_destaque (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null,
+  descricao text,
+  morada text,
+  provincia text default 'TODAS',
+  municipio text,
+  categoria text,
+  whatsapp text,
+  link_url text,
+  ativo boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.parceiros_destaque enable row level security;
+drop policy if exists "Leitura parceiros" on public.parceiros_destaque;
+create policy "Leitura parceiros" on public.parceiros_destaque
+  for select to anon, authenticated using (ativo = true);
+
+-- ========== RPC registo de cliques (agregado, sem dados pessoais) ==========
+create table if not exists public.cliques_patrocinio (
+  id bigserial primary key,
+  tipo text not null,
+  ref_id text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.cliques_patrocinio enable row level security;
+
+create or replace function public.registrar_clique(p_tipo text, p_ref_id text)
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  insert into public.cliques_patrocinio (tipo, ref_id) values (p_tipo, p_ref_id);
+end;
+$$;
+
+grant execute on function public.registrar_clique(text, text) to anon, authenticated;
