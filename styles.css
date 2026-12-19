@@ -52,7 +52,7 @@ body {
 .brand { display: flex; align-items: center; min-width: 0; flex-shrink: 1; }
 
 .header img, .logo {
-  height: 52px;
+  height: 54px;
   width: auto;
   object-fit: contain;
 }
