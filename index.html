@@ -62,7 +62,7 @@
         </button>
       </div>
 
-      <a id="sponsor-banner" class="sponsor-banner fallback" href="https://wa.me/244921108769?text=Ol%C3%A1%21%20Gostaria%20de%20anunciar%20o%20meu%20neg%C3%B3cio%20no%20FacilitAngola." target="_blank" rel="noopener">
+      <a id="sponsor-banner" class="sponsor-banner fallback" href="#anunciar" target="_blank" rel="noopener">
         <span class="sponsor-megaphone" aria-hidden="true">📢</span>
         <span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span>
         <span class="sponsor-arrow" aria-hidden="true">›</span>
@@ -70,8 +70,8 @@
 
       <div id="afiliado-bar" class="afiliado-bar">
         <div class="afiliado-inner apoio-local">
-          <span class="afiliado-text">Precisas de apoio com entregas, transporte ou serviços locais na tua província? Fala connosco.</span>
-          <a class="btn-afiliado" href="https://wa.me/244921108769?text=Ol%C3%A1!%20Preciso%20de%20apoio%20com%20servi%C3%A7os%20locais%20atrav%C3%A9s%20do%20FacilitAngola." target="_blank" rel="noopener">Contactar</a>
+          <span class="afiliado-text">Precisas de apoio com entregas, transporte ou serviços locais na tua província? Fala connosco — ou anuncie o seu negócio.</span>
+          <button type="button" class="btn-afiliado" id="btn-apoio-anunciar">Anunciar / Planos</button>
         </div>
       </div>
 
@@ -235,24 +235,55 @@
 
   <!-- Modal Comercial -->
   <div id="modal-comercial" class="modal hidden">
-    <div class="modal-content">
+    <div class="modal-content modal-comercial">
       <h2>Anuncie no FacilitAngola</h2>
-      <p class="comercial-intro">Chegue a utilizadores reais no seu município e em toda Angola — com total conformidade à Lei n.º 22/11.</p>
-      <div class="planos">
-        <article class="plano">
-          <h3>1. Destaque Local</h3>
-          <p>Cartão patrocinado no topo dos reportes do seu município. Ideal para farmácias, lojas e serviços de bairro.</p>
-        </article>
-        <article class="plano">
-          <h3>2. Banner Regional / Nacional</h3>
-          <p>Espaço premium sob a pesquisa, filtrado por província ou visível em todo o país (TODAS).</p>
-        </article>
-        <article class="plano">
-          <h3>3. Relatórios Estatísticos B2B</h3>
-          <p>Dados urbanos agregados (sem dados pessoais) para marcas e instituições — Lei n.º 22/11.</p>
-        </article>
+      <p class="comercial-intro">Escolha um plano de destaque. Pagamento rápido via Multicaixa Express e confirmação por WhatsApp.</p>
+
+      <div class="planos" id="planos-comerciais">
+        <button type="button" class="plano" data-plano="Teste Semanal (7 dias)" data-preco="5.000 Kz">
+          <div class="plano-top">
+            <h3>Teste Semanal</h3>
+            <span class="plano-preco">5.000 Kz</span>
+          </div>
+          <p class="plano-dur">7 dias</p>
+          <p>Card Parceiro Destaque + botão WhatsApp.</p>
+        </button>
+        <button type="button" class="plano" data-plano="Parceiro Local (30 dias)" data-preco="7.500 Kz (promo 1.º mês)">
+          <div class="plano-top">
+            <h3>Parceiro Local</h3>
+            <span class="plano-preco">15.000 Kz</span>
+          </div>
+          <p class="plano-dur">30 dias · <span class="promo">Promo 1.º mês: 7.500 Kz</span></p>
+          <p>Card Parceiro Destaque + WhatsApp + relatório de cliques.</p>
+        </button>
+        <button type="button" class="plano" data-plano="Banner Principal (30 dias)" data-preco="35.000 Kz">
+          <div class="plano-top">
+            <h3>Banner Principal</h3>
+            <span class="plano-preco">35.000 Kz</span>
+          </div>
+          <p class="plano-dur">30 dias</p>
+          <p>Banner exclusivo no topo da página da província/município.</p>
+        </button>
+        <button type="button" class="plano" data-plano="Pacote Fundador (90 dias)" data-preco="75.000 Kz">
+          <div class="plano-top">
+            <h3>Pacote Fundador</h3>
+            <span class="plano-preco">75.000 Kz</span>
+          </div>
+          <p class="plano-dur">90 dias</p>
+          <p>Banner + Parceiro Destaque + prioridade máxima.</p>
+        </button>
       </div>
-      <a id="btn-comercial-wa" class="btn-primary" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/244921108769?text=Ol%C3%A1%2C%20quero%20anunciar%20no%20FacilitAngola" target="_blank" rel="noopener">Falar no WhatsApp</a>
+
+      <div class="pagamento-box">
+        <h3>Pagamento — Multicaixa Express</h3>
+        <p class="pag-line"><strong>Método:</strong> Multicaixa Express (Transferência Instantânea)</p>
+        <p class="pag-line"><strong>Número Express:</strong> <span id="express-numero">954253426</span></p>
+        <button type="button" id="btn-copiar-express" class="btn-copiar">Copiar número Express</button>
+        <p id="copiar-feedback" class="copiar-feedback hidden">Copiado!</p>
+      </div>
+
+      <p id="plano-selecionado-label" class="plano-sel-label">Selecione um plano acima</p>
+      <a id="btn-comercial-wa" class="btn-primary btn-wa-comprovativo" href="#" target="_blank" rel="noopener">Enviar Comprovativo no WhatsApp</a>
       <button type="button" id="btn-comercial-close" class="btn-secondary">Fechar</button>
     </div>
   </div>

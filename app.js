@@ -233,19 +233,20 @@
   function mostrarBannerFallback() {
     const box = document.getElementById('sponsor-banner');
     if (!box) return;
-    const waUrl = whatsappComercial('Olá! Gostaria de anunciar o meu negócio no FacilitAngola.');
     box.classList.remove('hidden');
     box.classList.add('fallback');
     box.removeAttribute('data-id');
-    box.setAttribute('href', waUrl);
-    box.setAttribute('target', '_blank');
-    box.setAttribute('rel', 'noopener');
+    box.setAttribute('href', '#anunciar');
+    box.removeAttribute('target');
     // Layout em linha: megafone | texto | seta — sem <img>
     box.innerHTML =
       '<span class="sponsor-megaphone" aria-hidden="true">📢</span>' +
       '<span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span>' +
       '<span class="sponsor-arrow" aria-hidden="true">›</span>';
-    box.onclick = null; // navegação nativa pelo href
+    box.onclick = (e) => {
+      e.preventDefault();
+      abrirModalComercial();
+    };
   }
 
   async function carregarBanner() {
@@ -309,18 +310,82 @@
     }
   }
 
+  let planoComercialSelecionado = null;
+
+  function mensagemComprovativo(nomePlano) {
+    const plano = nomePlano || 'plano selecionado';
+    return (
+      'Olá! Fiz o pagamento via Multicaixa Express para o plano ' +
+      plano +
+      ' no FacilitAngola. Segue o comprovativo e os dados do meu negócio:'
+    );
+  }
+
+  function atualizarBotaoComprovativo() {
+    const wa = document.getElementById('btn-comercial-wa');
+    const label = document.getElementById('plano-selecionado-label');
+    if (!wa) return;
+    const nome = planoComercialSelecionado || null;
+    if (nome) {
+      wa.href = whatsappComercial(mensagemComprovativo(nome));
+      wa.classList.remove('disabled');
+      if (label) label.textContent = 'Plano: ' + nome;
+    } else {
+      wa.href = whatsappComercial(
+        'Olá! Quero anunciar no FacilitAngola. Ainda não escolhi o plano / segue o comprovativo:'
+      );
+      if (label) label.textContent = 'Selecione um plano acima (ou envie sem escolha)';
+    }
+  }
+
   function abrirModalComercial() {
     const m = document.getElementById('modal-comercial');
-    const wa = document.getElementById('btn-comercial-wa');
-    if (wa) {
-      wa.href = WA_COMERCIAL + '?text=' + encodeURIComponent('Olá, quero anunciar no FacilitAngola');
-    }
+    planoComercialSelecionado = null;
+    document.querySelectorAll('#planos-comerciais .plano').forEach((el) => el.classList.remove('selected'));
+    atualizarBotaoComprovativo();
     if (m) m.classList.remove('hidden');
   }
 
   function fecharModalComercial() {
     const m = document.getElementById('modal-comercial');
     if (m) m.classList.add('hidden');
+  }
+
+  function copiarExpress() {
+    const num = '954253426';
+    const fb = document.getElementById('copiar-feedback');
+    const btn = document.getElementById('btn-copiar-express');
+    const done = () => {
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.textContent = 'Copiado!';
+      }
+      if (btn) btn.textContent = 'Copiado!';
+      setTimeout(() => {
+        if (fb) fb.classList.add('hidden');
+        if (btn) btn.textContent = 'Copiar número Express';
+      }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(num).then(done).catch(() => {
+        // fallback
+        const t = document.createElement('textarea');
+        t.value = num;
+        document.body.appendChild(t);
+        t.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(t);
+        done();
+      });
+    } else {
+      const t = document.createElement('textarea');
+      t.value = num;
+      document.body.appendChild(t);
+      t.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(t);
+      done();
+    }
   }
 
   // ========== DESTAQUES (exclui categoria afiliado) ==========
@@ -354,13 +419,14 @@
 
   // ========== AFILIADO (faixa de ação rápida) ==========
   function mostrarApoioPadrao(bar) {
-    const wa = whatsappComercial('Olá! Preciso de apoio com serviços locais através do FacilitAngola.');
     bar.innerHTML =
       '<div class="afiliado-inner apoio-local">' +
-        '<span class="afiliado-text">Precisas de apoio com entregas, transporte ou serviços locais na tua província? Fala connosco.</span>' +
-        '<a class="btn-afiliado" href="' + escapeHtml(wa) + '" target="_blank" rel="noopener">Contactar</a>' +
+        '<span class="afiliado-text">Precisas de apoio com entregas, transporte ou serviços locais na tua província? Fala connosco — ou anuncie o seu negócio.</span>' +
+        '<button type="button" class="btn-afiliado" id="btn-apoio-anunciar">Anunciar / Planos</button>' +
       '</div>';
     bar.classList.remove('hidden');
+    const b = bar.querySelector('#btn-apoio-anunciar');
+    if (b) b.addEventListener('click', (e) => { e.preventDefault(); abrirModalComercial(); });
   }
 
   async function carregarAfiliado() {
@@ -914,6 +980,28 @@
     if (modalComercial) {
       modalComercial.addEventListener('click', (e) => {
         if (e.target === modalComercial) fecharModalComercial();
+      });
+    }
+    document.querySelectorAll('#planos-comerciais .plano').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#planos-comerciais .plano').forEach((x) => x.classList.remove('selected'));
+        el.classList.add('selected');
+        planoComercialSelecionado = el.getAttribute('data-plano') || ((el.querySelector('h3') && el.querySelector('h3').textContent) || 'Plano');
+        atualizarBotaoComprovativo();
+      });
+    });
+    const btnCopy = document.getElementById('btn-copiar-express');
+    if (btnCopy) btnCopy.addEventListener('click', copiarExpress);
+
+    // Card de apoio padrão também pode abrir modal (delegação)
+    const apoioBar = document.getElementById('afiliado-bar');
+    if (apoioBar) {
+      apoioBar.addEventListener('click', (e) => {
+        const t = e.target;
+        if (t && t.id === 'btn-apoio-anunciar') {
+          e.preventDefault();
+          abrirModalComercial();
+        }
       });
     }
     const aboutClose = $('#btn-about-close');

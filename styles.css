@@ -796,3 +796,102 @@ header img.logo-img,
   text-decoration: none;
 }
 .link-admin:active { color: #DC2626; }
+
+
+/* Modal comercial — planos + Multicaixa */
+.modal-comercial { max-height: 92vh; }
+.modal-comercial .comercial-intro { margin-bottom: 10px; }
+.planos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.plano {
+  text-align: left;
+  background: #FAFAFA;
+  border: 1.5px solid #D4D4D8;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+}
+.plano.selected {
+  border-color: #DC2626;
+  background: #FEF2F2;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+.plano-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.plano h3 {
+  font-size: 0.95rem;
+  color: #18181B;
+  margin: 0;
+}
+.plano-preco {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #DC2626;
+  white-space: nowrap;
+}
+.plano-dur {
+  font-size: 0.78rem;
+  color: #52525B;
+  margin: 0 0 4px;
+}
+.plano .promo { color: #16A34A; font-weight: 700; }
+.plano p { font-size: 0.8rem; color: #52525B; margin: 0; line-height: 1.35; }
+
+.pagamento-box {
+  background: #18181B;
+  color: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 8px 0 12px;
+}
+.pagamento-box h3 {
+  font-size: 0.9rem;
+  color: #fff;
+  margin: 0 0 8px;
+}
+.pag-line {
+  font-size: 0.84rem;
+  margin: 4px 0;
+  color: #E4E4E7;
+}
+.btn-copiar {
+  margin-top: 10px;
+  background: #DC2626;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.copiar-feedback {
+  font-size: 0.8rem;
+  color: #4ADE80;
+  margin-top: 6px;
+  font-weight: 700;
+}
+.plano-sel-label {
+  font-size: 0.8rem;
+  color: #52525B;
+  margin: 4px 0 8px;
+  font-weight: 600;
+}
+.btn-wa-comprovativo {
+  background: #16A34A !important;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
