@@ -189,11 +189,8 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
-    // Usar as MESMAS chaves do app.js (substitua se ainda forem placeholders)
-    const FA = window.FA_CONFIG || {};
-    const SUPABASE_URL = FA.SUPABASE_URL || '';
-    const SUPABASE_ANON_KEY = FA.SUPABASE_ANON_KEY || '';
-
+    
+    // Chaves vêm exclusivamente de config.js (mesmo ficheiro do app principal)
     let sb = null;
     let adminSenha = '';
     let reportRows = [];
@@ -206,15 +203,40 @@
 
     function $(id) { return document.getElementById(id); }
 
+    function getKeys() {
+      const FA = window.FA_CONFIG || {};
+      return {
+        url: FA.SUPABASE_URL || '',
+        key: FA.SUPABASE_ANON_KEY || ''
+      };
+    }
+
+    function keysOk(url, key) {
+      return !!(url && key && !String(url).includes('COLA_AQUI') && !String(key).includes('COLA_AQUI'));
+    }
+
     function initSb() {
-      if (typeof supabase === 'undefined') return null;
-      if (!SUPABASE_URL || SUPABASE_URL.includes('COLA_AQUI')) return null;
+      if (typeof supabase === 'undefined') {
+        console.warn('SDK Supabase não carregou');
+        return null;
+      }
+      const { url, key } = getKeys();
+      if (!keysOk(url, key)) {
+        console.warn('config.js sem chaves reais (SUPABASE_URL / SUPABASE_ANON_KEY)');
+        return null;
+      }
       try {
-        return supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        return supabase.createClient(url, key);
       } catch (e) {
         console.warn(e);
         return null;
       }
+    }
+
+    function ensureSb() {
+      if (sb) return sb;
+      sb = initSb();
+      return sb;
     }
 
     function fillProvincias() {
@@ -242,12 +264,12 @@
         $('lock-err').classList.remove('hidden');
         return;
       }
-      sb = initSb();
+      sb = ensureSb();
       sessionStorage.setItem('fa_admin_ok', '1');
       sessionStorage.setItem('fa_admin_pass', adminSenha);
       showApp();
       if (!sb) {
-        $('report-status').textContent = 'Supabase não configurado — use as mesmas chaves do app.js.';
+        $('report-status').textContent = 'Supabase não configurado — edite config.js com SUPABASE_URL e SUPABASE_ANON_KEY reais.';
         return;
       }
       await loadReport();
@@ -267,8 +289,10 @@
     async function loadReport() {
       $('report-status').textContent = 'A carregar…';
       reportRows = [];
+      sb = ensureSb();
       if (!sb) {
-        $('report-body').innerHTML = '<tr><td colspan="4" class="muted">Sem ligação Supabase</td></tr>';
+        $('report-body').innerHTML = '<tr><td colspan="4" class="muted">Sem ligação Supabase — verifique config.js</td></tr>';
+        $('report-status').textContent = 'Supabase não configurado — edite config.js';
         return;
       }
       const senha = sessionStorage.getItem('fa_admin_pass') || adminSenha;
@@ -351,8 +375,9 @@
     }
 
     async function loadClicks() {
+      sb = ensureSb();
       if (!sb) {
-        $('banners-body').innerHTML = '<tr><td colspan="4" class="muted">Sem Supabase</td></tr>';
+        $('banners-body').innerHTML = '<tr><td colspan="4" class="muted">Sem Supabase — edite config.js</td></tr>';
         return;
       }
       // banners
@@ -412,7 +437,7 @@
     fillProvincias();
     if (sessionStorage.getItem('fa_admin_ok') === '1') {
       adminSenha = sessionStorage.getItem('fa_admin_pass') || '';
-      sb = initSb();
+      sb = ensureSb();
       showApp();
     }
   </script>
