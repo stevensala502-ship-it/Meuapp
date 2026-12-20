@@ -1,7 +1,7 @@
 // FacilitAngola — configuração partilhada (app.js + admin.html)
 // No GitHub: cola aqui as tuas chaves reais do Supabase (Settings → API)
-window.SUPABASE_URL = 'https://kiesrghkhrjugmuwznei.supabase.co';
-window.SUPABASE_ANON_KEY = 'sb_publishable_3X1sgiIextVs0MQA6gIV_w_MR84u6CC_KEY';
+window.SUPABASE_URL = 'https://supabase.co';
+window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s';
 
 // Compatibilidade com versões anteriores do app
 window.FA_CONFIG = {
