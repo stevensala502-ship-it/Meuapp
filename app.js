@@ -1,17 +1,18 @@
 (() => {
   'use strict';
 
-  // ========== CONFIGURAÇÃO SUPABASE ==========
-  // Cola aqui as chaves do teu projeto (Supabase → Settings → API)
-  // NÃO alterar estas duas linhas no GitHub se já tiveres as chaves reais
-  const SUPABASE_URL = 'COLA_AQUI_A_TUA_PROJECT_URL';
-  const SUPABASE_ANON_KEY = 'COLA_AQUI_A_TUA_ANON_KEY';
+  // ========== CONFIGURAÇÃO SUPABASE (via config.js) ==========
+  // Edita apenas config.js no GitHub — app.js e admin.html leem daí
+  const FA = (typeof window !== 'undefined' && window.FA_CONFIG) ? window.FA_CONFIG : {};
+  const SUPABASE_URL = FA.SUPABASE_URL || '';
+  const SUPABASE_ANON_KEY = FA.SUPABASE_ANON_KEY || '';
+  const WA_COMERCIAL = FA.WHATSAPP_LINK || 'https://wa.me/244921108769';
 
   const SUPABASE_CONFIGURADO =
     SUPABASE_URL &&
     SUPABASE_ANON_KEY &&
-    !SUPABASE_URL.includes('COLA_AQUI') &&
-    !SUPABASE_ANON_KEY.includes('COLA_AQUI') &&
+    !String(SUPABASE_URL).includes('COLA_AQUI') &&
+    !String(SUPABASE_ANON_KEY).includes('COLA_AQUI') &&
     typeof supabase !== 'undefined';
 
   let sb = null;
@@ -175,7 +176,8 @@
     box.classList.add('fallback');
     box.removeAttribute('data-id');
     box.href = '#';
-    box.innerHTML = 'Sua farmácia ou loja aqui! Destaque o seu negócio no seu município →';
+    box.innerHTML = '<span class="sponsor-megaphone" aria-hidden="true">📢</span><span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span><span class="sponsor-arrow" aria-hidden="true">›</span>';
+
     box.onclick = (e) => {
       e.preventDefault();
       abrirModalComercial();
@@ -233,6 +235,10 @@
 
   function abrirModalComercial() {
     const m = document.getElementById('modal-comercial');
+    const wa = document.getElementById('btn-comercial-wa');
+    if (wa) {
+      wa.href = WA_COMERCIAL + '?text=' + encodeURIComponent('Olá, quero anunciar no FacilitAngola');
+    }
     if (m) m.classList.remove('hidden');
   }
 
@@ -287,13 +293,20 @@
         .limit(10);
       if (error) throw error;
       let list = data || [];
-      list = list.filter((p) => {
-        const okProv = !p.provincia || p.provincia === 'TODAS' || p.provincia === provincia ||
-          (GEO[provincia] && p.provincia === GEO[provincia].nome);
-        return okProv;
+      const nomeProv = (GEO[provincia] && GEO[provincia].nome) || provincia;
+      // 1) prioridade: província selecionada
+      let local = list.filter((p) => {
+        const pv = (p.provincia || '').trim();
+        return pv && pv !== 'TODAS' && (pv === provincia || pv === nomeProv);
       });
-      // preferir afiliado da mesma “área” do filtro
-      const match = list.find((p) => p.subcategoria === activeFilter || p.filtro === activeFilter) || list[0];
+      // 2) fallback global: provincia = TODAS (ou vazia)
+      let global = list.filter((p) => {
+        const pv = (p.provincia || '').trim();
+        return !pv || pv === 'TODAS';
+      });
+      const pool = local.length ? local : global;
+      // preferir afiliado alinhado ao filtro ativo
+      const match = pool.find((p) => p.subcategoria === activeFilter || p.filtro === activeFilter) || pool[0];
       if (!match) return;
 
       const wa = match.link_whatsapp || (match.whatsapp

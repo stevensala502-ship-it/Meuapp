@@ -11,7 +11,7 @@
       --surface: #fff;
       --text: #0f172a;
       --muted: #64748b;
-      --primary: #CE1126;
+      --primary: #DC2626;
       --border: #e2e8f0;
       --radius: 12px;
     }
@@ -186,11 +186,13 @@
     </div>
   </div>
 
+  <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     // Usar as MESMAS chaves do app.js (substitua se ainda forem placeholders)
-    const SUPABASE_URL = 'COLA_AQUI_A_TUA_PROJECT_URL';
-    const SUPABASE_ANON_KEY = 'COLA_AQUI_A_TUA_ANON_KEY';
+    const FA = window.FA_CONFIG || {};
+    const SUPABASE_URL = FA.SUPABASE_URL || '';
+    const SUPABASE_ANON_KEY = FA.SUPABASE_ANON_KEY || '';
 
     let sb = null;
     let adminSenha = '';

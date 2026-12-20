@@ -1,14 +1,14 @@
 :root {
-  --bg: #F8FAFC;
-  --surface: #ffffff;
-  --text: #0f172a;
-  --text-sec: #475569;
-  --primary: #CE1126;
+  --bg: #F4F4F5;
+  --surface: #FFFFFF;
+  --text: #18181B;
+  --text-sec: #52525B;
+  --primary: #DC2626;
   --primary-soft: #FEF2F2;
-  --accent: #0F5132;
-  --border: #e2e8f0;
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --radius: 14px;
+  --accent: #18181B;
+  --border: #D4D4D8;
+  --shadow: 0 1px 3px rgba(24, 24, 27, 0.06);
+  --radius: 16px;
   --nav-h: 64px;
   --top-h: 72px;
 }
@@ -109,71 +109,67 @@ main {
 }
 #search:focus { border-color: var(--primary); }
 
-/* 4 feature cards */
+/* 4 feature cards — Modelo 4 Alto Contraste Urbano */
 .feature-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .feature-card {
-  border-radius: var(--radius);
+  background: #FFFFFF;
+  border: 1.5px solid #D4D4D8;
+  border-radius: 16px;
   padding: 14px 12px;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
-  border: 1.5px solid transparent;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 6px;
   transition: transform 0.1s, box-shadow 0.15s, border-color 0.15s;
   box-shadow: var(--shadow);
 }
 .feature-card:active { transform: scale(0.98); }
-
 .feature-card.selected {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(206, 17, 38, 0.2);
+  border-color: #DC2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
 }
 
-.feature-icon { font-size: 1.4rem; line-height: 1.2; }
+.icon-sq {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.icon-atm { background: #16A34A; }
+.icon-farm { background: #E11D48; }
+.icon-util { background: #CA8A04; }
+.icon-docs { background: #2563EB; }
+
 .feature-title {
   font-size: 0.88rem;
   font-weight: 700;
-  margin-top: 4px;
+  color: #18181B;
+  margin-top: 2px;
 }
-.feature-sub {
-  font-size: 0.72rem;
-  opacity: 0.85;
-}
+.feature-sub { font-size: 0.72rem; font-weight: 600; }
+.card-atm .feature-sub { color: #16A34A; }
+.card-farm .feature-sub { color: #E11D48; }
+.card-util .feature-sub { color: #CA8A04; }
+.card-docs .feature-sub { color: #2563EB; }
 
-.card-atm {
-  background: #ECFDF5;
-  border-color: #A7F3D0;
-  color: #065f46;
+/* Legacy color classes (neutral white cards) */
+.card-atm, .card-farm, .card-util, .card-docs {
+  background: #FFFFFF;
+  border-color: #D4D4D8;
+  color: #18181B;
 }
-.card-atm .feature-title { color: #059669; }
-
-.card-farm {
-  background: #FEF2F2;
-  border-color: #FECACA;
-  color: #7f1d1d;
-}
-.card-farm .feature-title { color: #DC2626; }
-
-.card-util {
-  background: #FFFBEB;
-  border-color: #FDE68A;
-  color: #78350f;
-}
-.card-util .feature-title { color: #D97706; }
-
-.card-docs {
-  background: #EFF6FF;
-  border-color: #BFDBFE;
-  color: #1e3a8a;
-}
-.card-docs .feature-title { color: #2563EB; }
 
 /* Section heads */
 .section-head {
@@ -548,17 +544,22 @@ main {
 .hidden { display: none !important; }
 
 
-/* Banner patrocinado */
+/* Banner comercial urbano */
 .sponsor-banner {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   max-height: 68px;
-  margin: 0 0 12px;
+  min-height: 56px;
+  margin: 0 0 14px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: none;
+  background: #18181B;
+  color: #fff;
   text-decoration: none;
-  color: inherit;
+  padding: 0 14px;
+  cursor: pointer;
 }
 .sponsor-banner.hidden { display: none !important; }
 .sponsor-banner img {
@@ -567,6 +568,33 @@ main {
   object-fit: cover;
   display: block;
 }
+.sponsor-banner.fallback {
+  background: #18181B;
+  border: none;
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  justify-content: flex-start;
+}
+.sponsor-megaphone {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #DC2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+.sponsor-text { flex: 1; line-height: 1.3; }
+.sponsor-arrow {
+  color: #DC2626;
+  font-size: 1.5rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
 .sponsor-banner .sponsor-fallback {
   display: flex;
   align-items: center;
@@ -574,14 +602,15 @@ main {
   height: 68px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text-sec);
+  color: #fff;
   padding: 0 12px;
   text-align: center;
+  width: 100%;
 }
 
 /* Destaque local / afiliado */
 .destaque-card {
-  background: linear-gradient(135deg, #fff 0%, #F8FAFC 100%);
+  background: linear-gradient(135deg, #fff 0%, #F4F4F5 100%);
   border: 1px dashed #cbd5e1;
   border-radius: var(--radius);
   padding: 12px 14px;
@@ -641,7 +670,7 @@ main {
 
 /* Privacidade card */
 .privacy-card {
-  background: #F8FAFC;
+  background: #F4F4F5;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px;
@@ -680,7 +709,7 @@ main {
   flex: 1;
 }
 .btn-afiliado {
-  background: #CE1126;
+  background: #DC2626;
   color: #fff;
   border: none;
   border-radius: 20px;
@@ -711,28 +740,7 @@ header img.logo-img,
   flex-shrink: 0;
 }
 
-/* Banner fallback anuncie */
-.sponsor-banner.fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  max-height: 68px;
-  height: 68px;
-  padding: 0 14px;
-  background: linear-gradient(135deg, #FEF2F2 0%, #fff 55%, #F8FAFC 100%);
-  border: 1px dashed #FECACA;
-  border-radius: 12px;
-  cursor: pointer;
-  text-decoration: none;
-  color: #7f1d1d;
-  font-size: 0.84rem;
-  font-weight: 600;
-  text-align: center;
-  line-height: 1.3;
-}
-.sponsor-banner.fallback:active {
-  transform: scale(0.99);
-}
+
 
 /* Modal planos comerciais */
 .comercial-intro {
@@ -748,14 +756,14 @@ header img.logo-img,
   margin-bottom: 8px;
 }
 .plano {
-  background: #F8FAFC;
+  background: #F4F4F5;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 12px 14px;
 }
 .plano h3 {
   font-size: 0.92rem;
-  color: #CE1126;
+  color: #DC2626;
   margin-bottom: 4px;
 }
 .plano p {
@@ -772,4 +780,4 @@ header img.logo-img,
   color: #94a3b8;
   text-decoration: none;
 }
-.link-admin:active { color: #CE1126; }
+.link-admin:active { color: #DC2626; }

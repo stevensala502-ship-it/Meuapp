@@ -3,8 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#CE1126">
-  <meta name="description" content="FacilitAngola — Utilidade pública e serviços essenciais. ATMs, farmácias, luz, água e alertas locais.">
+  <meta name="theme-color" content="#DC2626">
+  <meta name="description" content="Consulta ATMs com dinheiro, farmácias de turno, luz, água e preços da cesta básica em todo o país. Leve e funciona offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FacilitAngola — Utilidade Pública em Tempo Real nas 21 Províncias">
+  <meta property="og:description" content="Consulta ATMs com dinheiro, farmácias de turno, luz, água e preços da cesta básica em todo o país. Leve e funciona offline.">
+  <meta property="og:image" content="./logo.png">
+  <meta property="og:image:alt" content="FacilitAngola">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FacilitAngola — Utilidade Pública em Tempo Real nas 21 Províncias">
+  <meta name="twitter:description" content="Consulta ATMs com dinheiro, farmácias de turno, luz, água e preços da cesta básica em todo o país. Leve e funciona offline.">
+  <meta name="twitter:image" content="./logo.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
@@ -30,30 +39,34 @@
         <input type="search" id="search" placeholder="O que precisas resolver hoje?" autocomplete="off" enterkeyhint="search">
       </div>
 
-      <a id="sponsor-banner" class="sponsor-banner hidden" href="#" target="_blank" rel="noopener sponsored"></a>
-
-      <div class="feature-cards">
+<div class="feature-cards">
         <button type="button" class="feature-card card-atm" data-filter="atm">
-          <span class="feature-icon">🏧</span>
+          <span class="icon-sq icon-atm" aria-hidden="true">🏧</span>
           <span class="feature-title">ATMs com Dinheiro</span>
           <span class="feature-sub">Multicaixa em tempo real</span>
         </button>
         <button type="button" class="feature-card card-farm" data-filter="farmacia">
-          <span class="feature-icon">💊</span>
+          <span class="icon-sq icon-farm" aria-hidden="true">💊</span>
           <span class="feature-title">Farmácias de Turno</span>
           <span class="feature-sub">Abertas agora</span>
         </button>
         <button type="button" class="feature-card card-util" data-filter="utilidade">
-          <span class="feature-icon">⚡</span>
+          <span class="icon-sq icon-util" aria-hidden="true">⚡</span>
           <span class="feature-title">Falta de Luz / Água</span>
           <span class="feature-sub">Alertas da zona</span>
         </button>
         <button type="button" class="feature-card card-docs" data-filter="docs">
-          <span class="feature-icon">📄</span>
+          <span class="icon-sq icon-docs" aria-hidden="true">📄</span>
           <span class="feature-title">Documentos &amp; Cesta</span>
           <span class="feature-sub">BI, NIF e preços</span>
         </button>
       </div>
+
+      <a id="sponsor-banner" class="sponsor-banner fallback" href="#" rel="noopener">
+        <span class="sponsor-megaphone" aria-hidden="true">📢</span>
+        <span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span>
+        <span class="sponsor-arrow" aria-hidden="true">›</span>
+      </a>
 
       <div id="afiliado-bar" class="afiliado-bar hidden"></div>
 
@@ -234,7 +247,7 @@
           <p>Dados urbanos agregados (sem dados pessoais) para marcas e instituições — Lei n.º 22/11.</p>
         </article>
       </div>
-      <a id="btn-comercial-wa" class="btn-primary" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/244900000000?text=Ol%C3%A1%2C%20quero%20anunciar%20no%20FacilitAngola" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <a id="btn-comercial-wa" class="btn-primary" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/244921108769?text=Ol%C3%A1%2C%20quero%20anunciar%20no%20FacilitAngola" target="_blank" rel="noopener">Falar no WhatsApp</a>
       <button type="button" id="btn-comercial-close" class="btn-secondary">Fechar</button>
     </div>
   </div>
@@ -242,6 +255,7 @@
   <div id="toast-spam" class="toast-spam hidden" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {

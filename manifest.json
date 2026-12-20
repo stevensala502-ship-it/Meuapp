@@ -1,19 +1,26 @@
 {
   "name": "FacilitAngola",
   "short_name": "FacilitAngola",
-  "description": "Utilidade pública e serviços essenciais para Angola. ATMs, documentos, emergências e alertas locais.",
-  "start_url": "./index.html",
+  "description": "Utilidade pública em tempo real nas 21 províncias de Angola. ATMs, farmácias, luz, água e cesta básica.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#CE1126",
   "orientation": "portrait-primary",
+  "background_color": "#F4F4F5",
+  "theme_color": "#DC2626",
   "lang": "pt",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "./icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

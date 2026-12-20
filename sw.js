@@ -1,14 +1,16 @@
-const CACHE = 'facilitangola-v7';
+const CACHE = 'facilitangola-modelo4-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './config.js',
   './manifest.json'
 ];
 const OPTIONAL_ASSETS = [
   './icon.png',
-  './logo.png'
+  './logo.png',
+  './admin.html'
 ];
 
 self.addEventListener('install', (e) => {
@@ -33,7 +35,6 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = e.request.url;
-  // Não cachear pedidos ao Supabase / CDNs externos
   if (url.includes('supabase.co') || url.includes('cdn.jsdelivr.net')) {
     e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
     return;
