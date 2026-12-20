@@ -189,9 +189,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     // Reserva se config.js falhar ou estiver em cache antigo
-    const SUPABASE_URL = 'https://kiesrghkhrjugmuwznei.supabase.co/';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)s;;
+    const FALLBACK_URL = 'https://kiesrghkhrjugmuwznei.supabase.co';
+    const FALLBACK_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s';
+
     // Senha local + a mesma enviada ao RPC obter_relatorio_b2b
     const ADMIN_PASSWORD = '1990Racy1%';
 
@@ -217,7 +217,7 @@
       return { url: url, key: key };
     }
 
-    function initSb() {
+    function initSb(forceNew) {
       if (typeof supabase === 'undefined') {
         return { client: null, error: 'SDK Supabase não carregou (cdn.jsdelivr).' };
       }
@@ -225,17 +225,36 @@
       if (!keys.url || !keys.key) {
         return { client: null, error: 'Chaves em falta (config.js ou FALLBACK).' };
       }
+      if (keys.key.indexOf('eyJ') !== 0) {
+        return { client: null, error: 'API key inválida: use a anon key JWT (começa por eyJ...), não sb_publishable_.' };
+      }
       try {
-        var client = supabase.createClient(keys.url, keys.key);
-        return { client: client, error: null };
+        // Evita conflito com sessões/auth antigas em localStorage
+        if (forceNew) {
+          try {
+            Object.keys(localStorage).forEach(function (k) {
+              if (k.indexOf('sb-') === 0 || k.indexOf('supabase') !== -1) {
+                localStorage.removeItem(k);
+              }
+            });
+          } catch (e) {}
+        }
+        var client = supabase.createClient(keys.url, keys.key, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+          }
+        });
+        return { client: client, error: null, url: keys.url };
       } catch (e) {
         return { client: null, error: (e && e.message) ? e.message : String(e) };
       }
     }
 
-    function ensureSb() {
-      if (sb) return { client: sb, error: null };
-      var r = initSb();
+    function ensureSb(forceNew) {
+      if (sb && !forceNew) return { client: sb, error: null };
+      var r = initSb(!!forceNew);
       sb = r.client;
       return r;
     }
@@ -279,7 +298,7 @@
         return;
       }
 
-      var r = ensureSb();
+      var r = ensureSb(true);
       if (!r.client) {
         $('lock-err').textContent = 'Sem ligação Supabase: ' + (r.error || 'verifique config.js');
         $('lock-err').classList.remove('hidden');
@@ -309,12 +328,22 @@
       $('report-status').textContent = 'A carregar…';
       reportRows = [];
 
-      var r = ensureSb();
+      // Cliente limpo (anon key); sem sessão de utilizador antiga
+      var r = ensureSb(true);
       if (!r.client) {
         $('report-body').innerHTML = '<tr><td colspan="4" class="err">Sem ligação Supabase: ' +
           (r.error || 'config.js / FALLBACK') + '</td></tr>';
         $('report-status').textContent = 'Falha de ligação';
         return;
+      }
+
+      try {
+        var sess = await r.client.auth.getSession();
+        if (sess && sess.error) {
+          console.warn('getSession:', sess.error.message);
+        }
+      } catch (e) {
+        console.warn('getSession falhou', e);
       }
 
       var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
@@ -400,7 +429,7 @@
 
     async function loadClicks() {
       $('clicks-status').textContent = 'A carregar…';
-      var r = ensureSb();
+      var r = ensureSb(true);
       if (!r.client) {
         $('banners-body').innerHTML = '<tr><td colspan="4" class="err">Sem ligação: ' +
           (r.error || '') + '</td></tr>';

@@ -1,4 +1,4 @@
-const CACHE = 'facilitangola-v10';
+const CACHE_NAME = 'facilitangola-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,7 @@ const OPTIONAL_ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then(async (cache) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(CORE_ASSETS);
       await Promise.allSettled(
         OPTIONAL_ASSETS.map((url) => cache.add(url).catch(() => null))
@@ -28,26 +28,59 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (e) => {
-  const url = e.request.url;
+  const req = e.request;
+  const url = req.url;
+
+  // Nunca cachear API Supabase / CDNs
   if (url.includes('supabase.co') || url.includes('cdn.jsdelivr.net')) {
-    e.respondWith(fetch(e.request).catch(() => new Response('Offline', { status: 503 })));
+    e.respondWith(fetch(req).catch(() => new Response('Offline', { status: 503 })));
     return;
   }
+
+  // Network-first para HTML e JS (evita PWA presa em cache antigo)
+  const isHtmlOrJs =
+    req.destination === 'document' ||
+    req.destination === 'script' ||
+    url.endsWith('.html') ||
+    url.endsWith('.js') ||
+    url.endsWith('/');
+
+  if (req.method === 'GET' && isHtmlOrJs) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || new Response('Offline', { status: 503 })))
+    );
+    return;
+  }
+
+  // Restante: cache-first com fallback rede
   e.respondWith(
-    caches.match(e.request).then((cached) => {
-      return cached || fetch(e.request).then((res) => {
-        if (e.request.method === 'GET' && res.ok && e.request.url.startsWith(self.location.origin)) {
-          const clone = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(e.request, clone));
-        }
-        return res;
-      }).catch(() => cached || new Response('Offline', { status: 503 }));
+    caches.match(req).then((cached) => {
+      return (
+        cached ||
+        fetch(req)
+          .then((res) => {
+            if (req.method === 'GET' && res.ok && url.startsWith(self.location.origin)) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => cached || new Response('Offline', { status: 503 }))
+      );
     })
   );
 });

@@ -4,26 +4,28 @@
   // ========== CONFIGURAÇÃO SUPABASE (via config.js) ==========
   // Edita apenas config.js — window.SUPABASE_URL / window.SUPABASE_ANON_KEY
   const FA = (typeof window !== 'undefined' && window.FA_CONFIG) ? window.FA_CONFIG : {};
-const SUPABASE_URL = 'https://kiesrghkhrjugmuwznei.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s';
-
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);').trim();
-const WA_COMERCIAL = FA.WHATSAPP_LINK || 'https://wa.me/244921108769';
+  const SUPABASE_URL = (typeof window !== 'undefined' && window.SUPABASE_URL) || FA.SUPABASE_URL || '';
+  const SUPABASE_ANON_KEY = (typeof window !== 'undefined' && window.SUPABASE_ANON_KEY) || FA.SUPABASE_ANON_KEY || '';
+  const WA_COMERCIAL = FA.WHATSAPP_LINK || 'https://wa.me/244921108769';
 
   const SUPABASE_CONFIGURADO =
     SUPABASE_URL &&
     SUPABASE_ANON_KEY &&
-    !String(SUPABASE_URL).includes('https://kiesrghkhrjugmuwznei.supabase.co/') &&
-    !String(SUPABASE_ANON_KEY).includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s') &&
+    !String(SUPABASE_URL).includes('COLA_AQUI') &&
+    !String(SUPABASE_ANON_KEY).includes('COLA_AQUI') &&
     typeof supabase !== 'undefined';
 
   let sb = null;
-  if (SUPABASE_CONFIGURADO) {
+  if (SUPABASE_CONFIGURADO && String(SUPABASE_ANON_KEY).indexOf('eyJ') === 0) {
     try {
-      sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
     } catch (e) {
       console.warn('Supabase init falhou — modo localStorage', e);
     }
+  } else if (SUPABASE_CONFIGURADO) {
+    console.warn('SUPABASE_ANON_KEY inválida (deve ser JWT anon a começar por eyJ)');
   }
   const USE_SUPABASE = !!sb;
 
