@@ -4,9 +4,9 @@
   // ========== CONFIGURAÇÃO SUPABASE (via config.js) ==========
   // Edita apenas config.js — window.SUPABASE_URL / window.SUPABASE_ANON_KEY
   const FA = (typeof window !== 'undefined' && window.FA_CONFIG) ? window.FA_CONFIG : {};
-  const SUPABASE_URL = (typeof window !== 'undefined' && window.SUPABASE_URL) || FA.SUPABASE_URL || '';
-  const SUPABASE_ANON_KEY = (typeof window !== 'undefined' && window.SUPABASE_ANON_KEY) || FA.SUPABASE_ANON_KEY || '';
-  const WA_COMERCIAL = FA.WHATSAPP_LINK || 'https://wa.me/244921108769';
+const SUPABASE_URL = ((typeof window !== 'undefined' && window.SUPABASE_URL) || FA.SUPABASE_URL || 'https://supabase.co').trim();
+const SUPABASE_ANON_KEY = ((typeof window !== 'undefined' && window.SUPABASE_ANON_KEY) || FA.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s').trim();
+const WA_COMERCIAL = FA.WHATSAPP_LINK || 'https://wa.me/244921108769';
 
   const SUPABASE_CONFIGURADO =
     SUPABASE_URL &&
