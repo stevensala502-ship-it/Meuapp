@@ -272,12 +272,13 @@
         .order('created_at', { ascending: false })
         .limit(1);
       if (error) throw error;
-      if (!data || !data.length) {
+      const ativos = (data || []).filter(aindaAtivo);
+      if (!ativos.length) {
         mostrarBannerFallback();
         return;
       }
 
-      const b = data[0];
+      const b = ativos[0];
       const link = b.link_destino || b.link_url || '#';
       box.dataset.id = b.id || '';
       box.classList.remove('fallback');
@@ -388,6 +389,17 @@
     }
   }
 
+
+  function aindaAtivo(row) {
+    if (!row) return false;
+    if (row.ativo === false) return false;
+    const exp = row.expira_em || row.data_expiracao || row.expires_at;
+    if (!exp) return true;
+    const t = new Date(exp).getTime();
+    if (Number.isNaN(t)) return true;
+    return t > Date.now();
+  }
+
   // ========== DESTAQUES (exclui categoria afiliado) ==========
   async function carregarDestaques() {
     if (!sb) return [];
@@ -398,7 +410,7 @@
         .eq('ativo', true)
         .limit(20);
       if (error) throw error;
-      let list = (data || []).filter((p) => p.categoria !== 'afiliado');
+      let list = (data || []).filter((p) => p.categoria !== 'afiliado' && aindaAtivo(p));
 
       list = list.filter((p) => {
         const okProv = !p.provincia || p.provincia === 'TODAS' || p.provincia === provincia ||
@@ -454,7 +466,7 @@
         .eq('categoria', 'afiliado')
         .limit(10);
       if (error) throw error;
-      let list = data || [];
+      let list = (data || []).filter(aindaAtivo);
       const nomeProv = (GEO[provincia] && GEO[provincia].nome) || provincia;
       let local = list.filter((p) => {
         const pv = (p.provincia || '').trim();

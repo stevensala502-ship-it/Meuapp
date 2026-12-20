@@ -111,6 +111,7 @@
       <div class="tabs">
         <button type="button" class="tab-btn active" data-panel="relatorios">Relatórios B2B</button>
         <button type="button" class="tab-btn" data-panel="metricas">Métricas de Cliques</button>
+        <button type="button" class="tab-btn" data-panel="publicar">Publicar Anúncio</button>
         <button type="button" class="secondary" id="btn-logout">Sair</button>
       </div>
 
@@ -181,6 +182,42 @@
             <tbody id="parceiros-body"><tr><td colspan="4" class="muted">—</td></tr></tbody>
           </table>
         </div>
+      </div>
+
+      <div id="panel-publicar" class="panel card">
+        <h3 style="font-size:1rem;margin:0 0 12px;color:var(--primary)">Publicar Novo Anúncio</h3>
+        <p class="muted" style="margin-bottom:14px">Cadastre clientes que pagaram via Multicaixa Express. O anúncio fica ativo na app conforme a duração do plano.</p>
+
+        <label for="ad-tipo">Tipo</label>
+        <select id="ad-tipo">
+          <option value="parceiro">Parceiro Destaque</option>
+          <option value="banner">Banner Patrocinado</option>
+        </select>
+
+        <label for="ad-nome">Nome do Negócio</label>
+        <input type="text" id="ad-nome" maxlength="80" placeholder="Ex: Farmácia Central" autocomplete="off">
+
+        <label for="ad-desc">Descrição curta</label>
+        <input type="text" id="ad-desc" maxlength="70" placeholder="Ex: Aberto até 22h • Entregas no Lobito" autocomplete="off">
+
+        <label for="ad-wa">WhatsApp do Cliente (9 dígitos)</label>
+        <input type="tel" id="ad-wa" maxlength="15" placeholder="923XXXXXX" autocomplete="off">
+
+        <label for="ad-provincia">Província</label>
+        <select id="ad-provincia"></select>
+
+        <label for="ad-municipio">Município</label>
+        <input type="text" id="ad-municipio" maxlength="60" placeholder="Ex: Lobito" autocomplete="off">
+
+        <label for="ad-duracao">Duração do Plano</label>
+        <select id="ad-duracao">
+          <option value="7">7 dias (Teste Semanal)</option>
+          <option value="30" selected>30 dias (Mensal)</option>
+          <option value="90">90 dias (Fundador)</option>
+        </select>
+
+        <button type="button" id="btn-publicar-anuncio" style="width:100%;margin-top:8px">Publicar Anúncio</button>
+        <p id="ad-feedback" class="muted" style="margin-top:10px"></p>
       </div>
     </div>
   </div>
@@ -267,6 +304,124 @@
         o.textContent = p;
         sel.appendChild(o);
       });
+      var adSel = $('ad-provincia');
+      if (adSel) {
+        adSel.innerHTML = '';
+        PROVS.forEach(function (p) {
+          var o = document.createElement('option');
+          o.value = p;
+          o.textContent = p;
+          if (p === 'Luanda') o.selected = true;
+          adSel.appendChild(o);
+        });
+      }
+    }
+
+    function sanitizarWhatsAppAdmin(raw) {
+      var n = String(raw || '').replace(/\D/g, '');
+      if (n.length === 9) n = '244' + n;
+      return n;
+    }
+
+    async function publicarAnuncio() {
+      var fb = $('ad-feedback');
+      var btn = $('btn-publicar-anuncio');
+      var tipo = ($('ad-tipo').value || 'parceiro').trim();
+      var nome = ($('ad-nome').value || '').trim();
+      var desc = ($('ad-desc').value || '').trim().slice(0, 70);
+      var wa = sanitizarWhatsAppAdmin($('ad-wa').value);
+      var prov = ($('ad-provincia').value || '').trim();
+      var mun = ($('ad-municipio').value || '').trim();
+      var dias = parseInt($('ad-duracao').value || '30', 10);
+
+      if (!nome) {
+        fb.style.color = 'var(--primary)';
+        fb.textContent = 'Indique o nome do negócio.';
+        return;
+      }
+      if (wa && (wa.length < 12 || wa.length > 15)) {
+        fb.style.color = 'var(--primary)';
+        fb.textContent = 'WhatsApp inválido. Use 9 dígitos (ex: 923XXXXXX).';
+        return;
+      }
+
+      var r = ensureSb(true);
+      if (!r.client) {
+        fb.style.color = 'var(--primary)';
+        fb.textContent = 'Sem ligação Supabase: ' + (r.error || '');
+        return;
+      }
+
+      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
+      btn.disabled = true;
+      fb.style.color = 'var(--muted)';
+      fb.textContent = 'A publicar…';
+
+      try {
+        var res = await r.client.rpc('publicar_anuncio_admin', {
+          senha_admin: senha,
+          p_tipo: tipo,
+          p_nome: nome,
+          p_descricao: desc,
+          p_whatsapp: wa || null,
+          p_provincia: prov || 'TODAS',
+          p_municipio: mun || null,
+          p_dias: dias
+        });
+        if (res.error) throw res.error;
+
+        fb.style.color = '#16A34A';
+        fb.textContent = 'Anúncio publicado com sucesso!';
+        $('ad-nome').value = '';
+        $('ad-desc').value = '';
+        $('ad-wa').value = '';
+        $('ad-municipio').value = '';
+        $('ad-duracao').value = '30';
+        // Atualizar métricas em fundo
+        try { loadClicks(); } catch (e) {}
+      } catch (err) {
+        var msg = (err && err.message) ? err.message : String(err);
+        // Fallback: insert direto nas tabelas se RPC não existir
+        try {
+          var expira = new Date(Date.now() + dias * 86400000).toISOString();
+          if (tipo === 'banner') {
+            var insB = await r.client.from('banners_patrocinados').insert([{
+              titulo: nome,
+              descricao: desc,
+              link_url: wa ? ('https://wa.me/' + wa) : null,
+              link_destino: wa ? ('https://wa.me/' + wa) : null,
+              provincia: prov || 'TODAS',
+              ativo: true,
+              expira_em: expira
+            }]).select().single();
+            if (insB.error) throw insB.error;
+          } else {
+            var insP = await r.client.from('parceiros_destaque').insert([{
+              nome: nome,
+              titulo: nome,
+              descricao: desc,
+              whatsapp: wa || null,
+              link_whatsapp: wa ? ('https://wa.me/' + wa) : null,
+              provincia: prov || 'TODAS',
+              municipio: mun || null,
+              categoria: 'destaque',
+              ativo: true,
+              expira_em: expira
+            }]).select().single();
+            if (insP.error) throw insP.error;
+          }
+          fb.style.color = '#16A34A';
+          fb.textContent = 'Anúncio publicado com sucesso! (insert direto)';
+          $('ad-nome').value = '';
+          $('ad-desc').value = '';
+          $('ad-wa').value = '';
+          $('ad-municipio').value = '';
+        } catch (e2) {
+          fb.style.color = 'var(--primary)';
+          fb.textContent = 'Erro: ' + msg + (e2 && e2.message ? ' | ' + e2.message : '');
+        }
+      }
+      btn.disabled = false;
     }
 
     function showApp() {
@@ -499,6 +654,8 @@
     $('btn-load-report').addEventListener('click', loadReport);
     $('btn-csv').addEventListener('click', exportCsv);
     $('btn-load-clicks').addEventListener('click', loadClicks);
+    var btnPub = $('btn-publicar-anuncio');
+    if (btnPub) btnPub.addEventListener('click', publicarAnuncio);
 
     fillProvincias();
     if (sessionStorage.getItem('fa_admin_ok') === '1') {

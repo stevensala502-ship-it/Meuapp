@@ -1,4 +1,4 @@
-const CACHE_NAME = 'facilitangola-v14';
+const CACHE_NAME = 'facilitangola-v15';
 const CORE_ASSETS = [
   './',
   './index.html',

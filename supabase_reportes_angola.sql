@@ -120,3 +120,72 @@ end;
 $$;
 
 grant execute on function public.registrar_clique(text, text) to anon, authenticated;
+
+
+-- ========== RPC: publicar anúncio (admin) ==========
+-- Ajuste a verificação de senha conforme a sua política
+create or replace function public.publicar_anuncio_admin(
+  senha_admin text,
+  p_tipo text,
+  p_nome text,
+  p_descricao text,
+  p_whatsapp text,
+  p_provincia text,
+  p_municipio text,
+  p_dias integer
+)
+returns jsonb
+language plpgsql
+security definer
+as $$
+declare
+  v_expira timestamptz;
+  v_id uuid;
+  v_wa text;
+begin
+  if senha_admin is distinct from '1990Racy1%' then
+    raise exception 'Senha admin inválida';
+  end if;
+
+  v_expira := now() + make_interval(days => greatest(coalesce(p_dias, 30), 1));
+  v_wa := nullif(regexp_replace(coalesce(p_whatsapp, ''), '\D', '', 'g'), '');
+
+  if p_tipo = 'banner' then
+    insert into public.banners_patrocinados (titulo, descricao, link_url, link_destino, provincia, ativo, expira_em)
+    values (
+      p_nome,
+      p_descricao,
+      case when v_wa is not null then 'https://wa.me/' || v_wa else null end,
+      case when v_wa is not null then 'https://wa.me/' || v_wa else null end,
+      coalesce(nullif(p_provincia, ''), 'TODAS'),
+      true,
+      v_expira
+    )
+    returning id into v_id;
+  else
+    insert into public.parceiros_destaque (nome, titulo, descricao, whatsapp, link_whatsapp, provincia, municipio, categoria, ativo, expira_em)
+    values (
+      p_nome,
+      p_nome,
+      p_descricao,
+      v_wa,
+      case when v_wa is not null then 'https://wa.me/' || v_wa else null end,
+      coalesce(nullif(p_provincia, ''), 'TODAS'),
+      nullif(p_municipio, ''),
+      'destaque',
+      true,
+      v_expira
+    )
+    returning id into v_id;
+  end if;
+
+  return jsonb_build_object('ok', true, 'id', v_id, 'expira_em', v_expira);
+end;
+$$;
+
+grant execute on function public.publicar_anuncio_admin(text, text, text, text, text, text, text, integer) to anon, authenticated;
+
+-- Colunas de expiração (se ainda não existirem)
+alter table public.banners_patrocinados add column if not exists expira_em timestamptz;
+alter table public.banners_patrocinados add column if not exists descricao text;
+alter table public.parceiros_destaque add column if not exists expira_em timestamptz;
