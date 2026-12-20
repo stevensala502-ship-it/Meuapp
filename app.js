@@ -2,17 +2,17 @@
   'use strict';
 
   // ========== CONFIGURAÇÃO SUPABASE (via config.js) ==========
-  // Edita apenas config.js no GitHub — app.js e admin.html leem daí
+  // Edita apenas config.js — window.SUPABASE_URL / window.SUPABASE_ANON_KEY
   const FA = (typeof window !== 'undefined' && window.FA_CONFIG) ? window.FA_CONFIG : {};
-  const SUPABASE_URL = FA.SUPABASE_URL || '';
-  const SUPABASE_ANON_KEY = FA.SUPABASE_ANON_KEY || '';
+  const SUPABASE_URL = (typeof window !== 'undefined' && window.SUPABASE_URL) || FA.SUPABASE_URL || '';
+  const SUPABASE_ANON_KEY = (typeof window !== 'undefined' && window.SUPABASE_ANON_KEY) || FA.SUPABASE_ANON_KEY || '';
   const WA_COMERCIAL = FA.WHATSAPP_LINK || 'https://wa.me/244921108769';
 
   const SUPABASE_CONFIGURADO =
     SUPABASE_URL &&
     SUPABASE_ANON_KEY &&
-    !String(SUPABASE_URL).includes('https://oinpaezetjcauunznalv.supabase.co/rest/v1/') &&
-    !String(SUPABASE_ANON_KEY).includes('sb_publishable_ymXYtnIBU53heTdE5lViYw_uQkFBt0p') &&
+    !String(SUPABASE_URL).includes('COLA_AQUI') &&
+    !String(SUPABASE_ANON_KEY).includes('COLA_AQUI') &&
     typeof supabase !== 'undefined';
 
   let sb = null;
