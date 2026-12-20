@@ -11,8 +11,8 @@
   const SUPABASE_CONFIGURADO =
     SUPABASE_URL &&
     SUPABASE_ANON_KEY &&
-    !String(SUPABASE_URL).includes('COLA_AQUI') &&
-    !String(SUPABASE_ANON_KEY).includes('COLA_AQUI') &&
+    !String(SUPABASE_URL).includes('https://oinpaezetjcauunznalv.supabase.co/rest/v1/') &&
+    !String(SUPABASE_ANON_KEY).includes('sb_publishable_ymXYtnIBU53heTdE5lViYw_uQkFBt0p') &&
     typeof supabase !== 'undefined';
 
   let sb = null;
