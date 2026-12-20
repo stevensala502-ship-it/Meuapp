@@ -11,8 +11,8 @@ const WA_COMERCIAL = FA.WHATSAPP_LINK || 'https://wa.me/244921108769';
   const SUPABASE_CONFIGURADO =
     SUPABASE_URL &&
     SUPABASE_ANON_KEY &&
-    !String(SUPABASE_URL).includes('COLA_AQUI') &&
-    !String(SUPABASE_ANON_KEY).includes('COLA_AQUI') &&
+    !String(SUPABASE_URL).includes('https://kiesrghkhrjugmuwznei.supabase.co/') &&
+    !String(SUPABASE_ANON_KEY).includes('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s') &&
     typeof supabase !== 'undefined';
 
   let sb = null;
