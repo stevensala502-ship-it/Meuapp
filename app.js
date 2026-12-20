@@ -225,19 +225,27 @@
   }
 
   // ========== BANNER ==========
+  function whatsappComercial(mensagem) {
+    const base = (WA_COMERCIAL || 'https://wa.me/244921108769').split('?')[0];
+    return base + '?text=' + encodeURIComponent(mensagem);
+  }
+
   function mostrarBannerFallback() {
     const box = document.getElementById('sponsor-banner');
     if (!box) return;
+    const waUrl = whatsappComercial('Olá! Gostaria de anunciar o meu negócio no FacilitAngola.');
     box.classList.remove('hidden');
     box.classList.add('fallback');
     box.removeAttribute('data-id');
-    box.href = '#';
-    box.innerHTML = '<span class="sponsor-megaphone" aria-hidden="true">📢</span><span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span><span class="sponsor-arrow" aria-hidden="true">›</span>';
-
-    box.onclick = (e) => {
-      e.preventDefault();
-      abrirModalComercial();
-    };
+    box.setAttribute('href', waUrl);
+    box.setAttribute('target', '_blank');
+    box.setAttribute('rel', 'noopener');
+    // Layout em linha: megafone | texto | seta — sem <img>
+    box.innerHTML =
+      '<span class="sponsor-megaphone" aria-hidden="true">📢</span>' +
+      '<span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span>' +
+      '<span class="sponsor-arrow" aria-hidden="true">›</span>';
+    box.onclick = null; // navegação nativa pelo href
   }
 
   async function carregarBanner() {
@@ -345,12 +353,32 @@
   }
 
   // ========== AFILIADO (faixa de ação rápida) ==========
+  function mostrarApoioPadrao(bar) {
+    const wa = whatsappComercial('Olá! Preciso de apoio com serviços locais através do FacilitAngola.');
+    bar.innerHTML =
+      '<div class="afiliado-inner apoio-local">' +
+        '<span class="afiliado-text">Precisas de apoio com entregas, transporte ou serviços locais na tua província? Fala connosco.</span>' +
+        '<a class="btn-afiliado" href="' + escapeHtml(wa) + '" target="_blank" rel="noopener">Contactar</a>' +
+      '</div>';
+    bar.classList.remove('hidden');
+  }
+
   async function carregarAfiliado() {
     const bar = document.getElementById('afiliado-bar');
     if (!bar) return;
     bar.classList.add('hidden');
     bar.innerHTML = '';
-    if (!sb || !activeFilter) return;
+
+    // Sem filtro de categoria: mostra card de apoio provincial padrão
+    if (!activeFilter) {
+      mostrarApoioPadrao(bar);
+      return;
+    }
+
+    if (!sb) {
+      mostrarApoioPadrao(bar);
+      return;
+    }
 
     try {
       const { data, error } = await sb
@@ -362,52 +390,58 @@
       if (error) throw error;
       let list = data || [];
       const nomeProv = (GEO[provincia] && GEO[provincia].nome) || provincia;
-      // 1) prioridade: província selecionada
       let local = list.filter((p) => {
         const pv = (p.provincia || '').trim();
         return pv && pv !== 'TODAS' && (pv === provincia || pv === nomeProv);
       });
-      // 2) fallback global: provincia = TODAS (ou vazia)
       let global = list.filter((p) => {
         const pv = (p.provincia || '').trim();
         return !pv || pv === 'TODAS';
       });
       const pool = local.length ? local : global;
-      // preferir afiliado alinhado ao filtro ativo
       const match = pool.find((p) => p.subcategoria === activeFilter || p.filtro === activeFilter) || pool[0];
-      if (!match) return;
 
-      const wa = linkParceiro(match);
+      if (!match) {
+        mostrarApoioPadrao(bar);
+        return;
+      }
+
+      let wa = linkParceiro(match);
+      // Se parceiro sem número válido, usar contacto comercial oficial
+      if (!wa) {
+        wa = whatsappComercial('Olá! Preciso de apoio com serviços locais através do FacilitAngola.');
+      } else if (wa.indexOf('wa.me/') !== -1 && !wa.includes('text=')) {
+        wa = wa + '?text=' + encodeURIComponent('Olá! Vi o vosso contacto no FacilitAngola.');
+      }
 
       bar.innerHTML =
         '<div class="afiliado-inner">' +
           '<span class="afiliado-text">' + escapeHtml(match.nome || match.titulo || match.descricao || 'Serviço parceiro') +
             (match.descricao && (match.nome || match.titulo) ? ' — ' + escapeHtml(match.descricao) : '') +
           '</span>' +
-          (wa
-            ? '<button type="button" class="btn-afiliado" data-id="' + escapeHtml(match.id || '') + '" data-link="' + escapeHtml(wa) + '">Contactar</button>'
-            : '<button type="button" class="btn-afiliado" disabled title="Contacto indisponível">Contactar</button>') +
+          '<a class="btn-afiliado" href="' + escapeHtml(wa) + '" target="_blank" rel="noopener" data-id="' + escapeHtml(match.id || '') + '">Contactar</a>' +
         '</div>';
       bar.classList.remove('hidden');
       const btn = bar.querySelector('.btn-afiliado');
-      if (btn && wa) {
-        btn.addEventListener('click', async () => {
-          await registrarClique('parceiros', btn.dataset.id);
-          const link = btn.dataset.link;
-          if (link && link !== '#' && link.indexOf('wa.me.') === -1) window.open(link, '_blank', 'noopener');
-        });
+      if (btn && match.id) {
+        btn.addEventListener('click', () => { registrarClique('parceiros', match.id); });
       }
     } catch (err) {
       console.warn('Afiliado indisponível', err);
+      mostrarApoioPadrao(bar);
     }
   }
 
   function htmlDestaque(p) {
-    const link = linkParceiro(p);
+    let link = linkParceiro(p);
+    if (link && link.indexOf('wa.me/') !== -1 && link.indexOf('text=') === -1) {
+      link += '?text=' + encodeURIComponent('Olá! Vi o vosso contacto no FacilitAngola.');
+    }
+    if (!link) {
+      link = whatsappComercial('Olá! Vi um destaque local no FacilitAngola e gostaria de mais informação.');
+    }
     const nome = p.nome || p.titulo || p.descricao || 'Parceiro local';
-    const btn = link
-      ? '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>'
-      : '<span class="btn-destaque" style="opacity:0.5;pointer-events:none">Contacto indisponível</span>';
+    const btn = '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>';
     return (
       '<article class="destaque-card" data-destaque-id="' + escapeHtml(p.id || '') + '">' +
         '<span class="tag">Destaque Local</span>' +
@@ -418,54 +452,7 @@
     );
   }
 
-  // ========== DADOS DEMO ==========
-  function seedDemoSeVazio() {
-    const key = 'fa_alertas';
-    let all = {};
-    try { all = JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { all = {}; }
-    if (all.__seeded_v2) return;
-    const now = Date.now();
-    const demos = [
-      {
-        id: 'demo_1', provincia: 'luanda', municipio: 'Viana',
-        municipio_bairro: 'ATM BAI junto ao mercado do Viana',
-        categoria: 'atm', subtipo_banco: 'BAI',
-        status_detalhe: 'com_dinheiro_fila_curta',
-        fonte_declarada: 'comunitaria', confirmacoes: 2,
-        created_at: new Date(now - 12 * 60000).toISOString(), demo: true
-      },
-      {
-        id: 'demo_2', provincia: 'luanda', municipio: 'Maianga',
-        municipio_bairro: 'Farmácia perto da Praça da Independência',
-        categoria: 'farmacia', subtipo_banco: null,
-        status_detalhe: 'Farmácia de turno aberta até 22h',
-        fonte_declarada: 'comunitaria', confirmacoes: 4,
-        created_at: new Date(now - 35 * 60000).toISOString(), demo: true
-      },
-      {
-        id: 'demo_3', provincia: 'luanda', municipio: 'Cazenga',
-        municipio_bairro: 'Zona do Cassequel',
-        categoria: 'luz_agua', subtipo_banco: null,
-        status_detalhe: 'Corte de energia desde as 14h',
-        fonte_declarada: 'comunitaria', confirmacoes: 1,
-        created_at: new Date(now - 55 * 60000).toISOString(), demo: true
-      },
-      {
-        id: 'demo_4', provincia: 'benguela', municipio: 'Lobito',
-        municipio_bairro: 'Restinga — perto das bombas',
-        categoria: 'luz_agua', subtipo_banco: null,
-        status_detalhe: 'Falta de água no bairro',
-        fonte_declarada: 'comunitaria', confirmacoes: 3,
-        created_at: new Date(now - 90 * 60000).toISOString(), demo: true
-      }
-    ];
-    demos.forEach((d) => {
-      if (!all[d.provincia]) all[d.provincia] = [];
-      if (!all[d.provincia].some((x) => x.id === d.id)) all[d.provincia].push(d);
-    });
-    all.__seeded_v2 = true;
-    localStorage.setItem(key, JSON.stringify(all));
-  }
+  // (sem dados fictícios — lista vazia até haver reportes reais)
 
   // ========== SUPABASE reportes_angola ==========
   async function carregarReportes(provinciaKey) {
@@ -551,7 +538,7 @@
       item.confirmacoes = (item.confirmacoes || 0) + 1;
       localStorage.setItem('fa_alertas', JSON.stringify(all));
     }
-    if (sb && item && !String(id).startsWith('local_') && !String(id).startsWith('demo_')) {
+    if (sb && item && !String(id).startsWith('local_')) {
       try {
         await sb
           .from('reportes_angola')
@@ -667,7 +654,7 @@
 
     let html = destaques.map(htmlDestaque).join('');
     if (!lista.length && !destaques.length) {
-      el.innerHTML = html + '<div class="empty"><strong>Sem reportes para este filtro.</strong>Toca no + no Radar para publicar o primeiro.</div>';
+      el.innerHTML = html + '<div class="empty"><strong>Ainda sem reportes nesta zona.</strong>Sê o primeiro a partilhar!</div>';
       return;
     }
     html += lista.map(htmlReporte).join('');
@@ -695,8 +682,8 @@
     if (!feed) return;
     if (!lista.length) {
       feed.innerHTML =
-        '<div class="empty"><strong>Sem alertas recentes em ' + escapeHtml(nomeProvincia(provincia)) + '.</strong>' +
-        'Toca no + para partilhar informação útil (anónima).' +
+        '<div class="empty"><strong>Ainda sem reportes em ' + escapeHtml(nomeProvincia(provincia)) +
+        '.</strong>Sê o primeiro a partilhar!' +
         (!USE_SUPABASE ? '<br><span class="demo-tag">Modo demonstração — dados neste dispositivo</span>' : '') +
         '</div>';
       return;
@@ -940,7 +927,6 @@
   }
 
   async function init() {
-    seedDemoSeVazio();
     preencherProvincias();
     preencherMunicipios();
     bindEvents();

@@ -544,13 +544,15 @@ main {
 .hidden { display: none !important; }
 
 
-/* Banner comercial urbano */
+/* Banner comercial urbano — linha única compacta */
 .sponsor-banner {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
-  max-height: 68px;
-  min-height: 56px;
+  justify-content: flex-start;
+  gap: 12px;
+  max-height: 56px;
+  min-height: 52px;
   margin: 0 0 14px;
   border-radius: 12px;
   overflow: hidden;
@@ -558,13 +560,13 @@ main {
   background: #18181B;
   color: #fff;
   text-decoration: none;
-  padding: 0 14px;
+  padding: 8px 14px;
   cursor: pointer;
 }
 .sponsor-banner.hidden { display: none !important; }
 .sponsor-banner img {
   width: 100%;
-  height: 68px;
+  height: 56px;
   object-fit: cover;
   display: block;
 }
@@ -587,23 +589,32 @@ main {
   align-items: center;
   justify-content: center;
   font-size: 1.1rem;
+  line-height: 1;
 }
-.sponsor-text { flex: 1; line-height: 1.3; }
+.sponsor-text {
+  flex: 1;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 .sponsor-arrow {
   color: #DC2626;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
   flex-shrink: 0;
+  line-height: 1;
 }
 .sponsor-banner .sponsor-fallback {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 68px;
+  min-height: 40px;
   font-size: 0.85rem;
   font-weight: 600;
   color: #fff;
-  padding: 0 12px;
+  padding: 0 4px;
   text-align: center;
   width: 100%;
 }
@@ -693,7 +704,11 @@ main {
   border-radius: 12px;
   background: #FEF2F2;
   border: 1px solid #FECACA;
-  padding: 10px 12px;
+  padding: 12px 14px;
+}
+.afiliado-bar .apoio-local .afiliado-text {
+  font-weight: 500;
+  color: #3f3f46;
 }
 .afiliado-bar.hidden { display: none !important; }
 .afiliado-inner {
