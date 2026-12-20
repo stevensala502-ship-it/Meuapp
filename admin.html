@@ -189,8 +189,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     // Reserva se config.js falhar ou estiver em cache antigo
-    const FALLBACK_URL = 'https://supabase.co';
-    const FALLBACK_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s';
+    const SUPABASE_URL = 'https://kiesrghkhrjugmuwznei.supabase.co/';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)s;;
     // Senha local + a mesma enviada ao RPC obter_relatorio_b2b
     const ADMIN_PASSWORD = '1990Racy1%';
 
