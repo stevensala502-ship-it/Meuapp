@@ -454,7 +454,7 @@
         $('banners-body').innerHTML = bRows.length
           ? bRows.map(function (b) {
               var clicks = countMap['banners:' + b.id] || countMap['banner:' + b.id] || 0;
-              return '<tr><td>' + (b.titulo || b.nome || b.id) +
+              return '<tr><td>' + (b.titulo || b.nome || b.descricao || b.id) +
                 '</td><td>' + (b.provincia || '—') +
                 '</td><td>' + (b.expira_em || b.data_expiracao || '—') +
                 '</td><td>' + clicks + '</td></tr>';
@@ -467,7 +467,7 @@
         $('parceiros-body').innerHTML = pRows.length
           ? pRows.map(function (p) {
               var clicks = countMap['parceiros:' + p.id] || countMap['parceiro:' + p.id] || 0;
-              return '<tr><td>' + (p.nome || p.titulo || p.id) +
+              return '<tr><td>' + (p.nome || p.titulo || p.descricao || p.id) +
                 '</td><td>' + (p.provincia || '—') +
                 '</td><td>' + (p.expira_em || p.data_expiracao || '—') +
                 '</td><td>' + clicks + '</td></tr>';

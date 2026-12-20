@@ -172,6 +172,58 @@
     }
   }
 
+
+  // ========== WHATSAPP / LINKS ==========
+  function digitosTelefone(raw) {
+    return String(raw || '').replace(/\D/g, '');
+  }
+
+  /** Gera https://wa.me/244... ou null se inválido */
+  function buildWhatsAppLink(raw, texto) {
+    if (!raw) return null;
+    let s = String(raw).trim();
+    // Se já for URL wa.me / api.whatsapp, sanitizar
+    if (/^https?:\/\//i.test(s)) {
+      try {
+        const u = new URL(s);
+        if (u.hostname.replace(/\.$/, '') === 'wa.me' || u.hostname.includes('whatsapp')) {
+          let num = u.pathname.replace(/\D/g, '');
+          if (num.length === 9) num = '244' + num;
+          if (num.length < 10) return null;
+          let out = 'https://wa.me/' + num;
+          if (texto) out += '?text=' + encodeURIComponent(texto);
+          return out;
+        }
+        return s; // outro link http válido
+      } catch (_) {
+        return null;
+      }
+    }
+    let num = digitosTelefone(s);
+    if (!num) return null;
+    if (num.length === 9) num = '244' + num;
+    // Angola: 244 + 9 dígitos = 12; aceitar 10–15 após normalizar
+    if (num.length < 10 || num.length > 15) return null;
+    let out = 'https://wa.me/' + num;
+    if (texto) out += '?text=' + encodeURIComponent(texto);
+    return out;
+  }
+
+  function linkParceiro(p) {
+    const fromWa = buildWhatsAppLink(p.link_whatsapp || p.whatsapp);
+    if (fromWa) return fromWa;
+    const url = (p.link_url || '').trim();
+    if (url && /^https?:\/\//i.test(url)) return url;
+    return null;
+  }
+
+  function urlImagemValida(url) {
+    if (!url) return false;
+    const u = String(url).trim();
+    if (!u || u === '#' || u === 'null' || u === 'undefined') return false;
+    return /^https?:\/\//i.test(u) || u.indexOf('/') === 0;
+  }
+
   // ========== BANNER ==========
   function mostrarBannerFallback() {
     const box = document.getElementById('sponsor-banner');
@@ -220,10 +272,22 @@
       const link = b.link_destino || b.link_url || '#';
       box.dataset.id = b.id || '';
       box.classList.remove('fallback');
-      if (b.imagem_url) {
-        box.innerHTML = '<img src="' + escapeHtml(b.imagem_url) + '" alt="' + escapeHtml(b.titulo || 'Publicidade') + '">';
+      const titulo = escapeHtml(b.titulo || 'Destaque');
+      if (urlImagemValida(b.imagem_url)) {
+        box.innerHTML =
+          '<img src="' + escapeHtml(String(b.imagem_url).trim()) + '" alt="' + titulo + '" ' +
+          'onerror="this.style.display=\'none\'">' +
+          '<div class="sponsor-fallback" style="display:none" id="banner-fb-txt">' + titulo + '</div>';
+        const im = box.querySelector('img');
+        if (im) {
+          im.addEventListener('error', function () {
+            im.style.display = 'none';
+            const fb = box.querySelector('.sponsor-fallback');
+            if (fb) fb.style.display = 'flex';
+          });
+        }
       } else {
-        box.innerHTML = '<div class="sponsor-fallback">' + escapeHtml(b.titulo || 'Destaque') + '</div>';
+        box.innerHTML = '<div class="sponsor-fallback">' + titulo + '</div>';
       }
       box.classList.remove('hidden');
       box.onclick = async (e) => {
@@ -313,24 +377,24 @@
       const match = pool.find((p) => p.subcategoria === activeFilter || p.filtro === activeFilter) || pool[0];
       if (!match) return;
 
-      const wa = match.link_whatsapp || (match.whatsapp
-        ? ('https://wa.me/' + String(match.whatsapp).replace(/\D/g, ''))
-        : match.link_url || '#');
+      const wa = linkParceiro(match);
 
       bar.innerHTML =
         '<div class="afiliado-inner">' +
-          '<span class="afiliado-text">' + escapeHtml(match.nome || match.titulo || 'Serviço parceiro') +
-            (match.descricao ? ' — ' + escapeHtml(match.descricao) : '') +
+          '<span class="afiliado-text">' + escapeHtml(match.nome || match.titulo || match.descricao || 'Serviço parceiro') +
+            (match.descricao && (match.nome || match.titulo) ? ' — ' + escapeHtml(match.descricao) : '') +
           '</span>' +
-          '<button type="button" class="btn-afiliado" data-id="' + escapeHtml(match.id || '') + '" data-link="' + escapeHtml(wa) + '">Contactar</button>' +
+          (wa
+            ? '<button type="button" class="btn-afiliado" data-id="' + escapeHtml(match.id || '') + '" data-link="' + escapeHtml(wa) + '">Contactar</button>'
+            : '<button type="button" class="btn-afiliado" disabled title="Contacto indisponível">Contactar</button>') +
         '</div>';
       bar.classList.remove('hidden');
       const btn = bar.querySelector('.btn-afiliado');
-      if (btn) {
+      if (btn && wa) {
         btn.addEventListener('click', async () => {
           await registrarClique('parceiros', btn.dataset.id);
           const link = btn.dataset.link;
-          if (link && link !== '#') window.open(link, '_blank', 'noopener');
+          if (link && link !== '#' && link.indexOf('wa.me.') === -1) window.open(link, '_blank', 'noopener');
         });
       }
     } catch (err) {
@@ -339,15 +403,17 @@
   }
 
   function htmlDestaque(p) {
-    const link = p.link_whatsapp || (p.whatsapp
-      ? ('https://wa.me/' + String(p.whatsapp).replace(/\D/g, ''))
-      : (p.link_url || '#'));
+    const link = linkParceiro(p);
+    const nome = p.nome || p.titulo || p.descricao || 'Parceiro local';
+    const btn = link
+      ? '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>'
+      : '<span class="btn-destaque" style="opacity:0.5;pointer-events:none">Contacto indisponível</span>';
     return (
       '<article class="destaque-card" data-destaque-id="' + escapeHtml(p.id || '') + '">' +
         '<span class="tag">Destaque Local</span>' +
-        '<h3>' + escapeHtml(p.nome || p.titulo || 'Parceiro local') + '</h3>' +
+        '<h3>' + escapeHtml(nome) + '</h3>' +
         '<p>' + escapeHtml(p.descricao || p.morada || '') + '</p>' +
-        '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>' +
+        btn +
       '</article>'
     );
   }
