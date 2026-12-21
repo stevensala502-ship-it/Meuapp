@@ -811,7 +811,7 @@
           escapeHtml(localTxt || '—') +
           (fresh ? ' · ' + fresh : '') +
           ' · ' + (r.confirmacoes || 0) + ' confirmações' +
-          (r.demo ? ' <span class="demo-tag">exemplo demonstrativo</span>' : '') +
+         
         '</div>' +
         '<div class="footer">' +
           '<span style="font-size:0.75rem;color:#64748b">Fonte: colaborativo anónimo (Lei n.º 22/11)</span>' +
@@ -896,7 +896,7 @@
       feed.innerHTML =
         '<div class="empty"><strong>Ainda sem reportes em ' + escapeHtml(nomeProvincia(provincia)) +
         '.</strong>Sê o primeiro a partilhar!' +
-        (!USE_SUPABASE ? '<br><span class="demo-tag">Modo demonstração — dados neste dispositivo</span>' : '') +
+        (!USE_SUPABASE ? '<br><span class="demo-tag">Sem ligação — a mostrar dados guardados neste dispositivo</span>' : '') +
         '</div>';
       return;
     }
