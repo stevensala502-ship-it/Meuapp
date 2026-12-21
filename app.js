@@ -178,42 +178,47 @@
     return String(raw || '').replace(/\D/g, '');
   }
 
-  /** Gera https://wa.me/244... ou null se inválido */
+  /** Sempre devolve https://wa.me/<digitos> (com barra) ou null */
   function buildWhatsAppLink(raw, texto) {
     if (!raw) return null;
-    let s = String(raw).trim();
-    // Se já for URL wa.me / api.whatsapp, sanitizar
-    if (/^https?:\/\//i.test(s)) {
+    let s = String(raw).trim().replace(/\s+/g, '');
+    // Remover pontuação residual no fim (ex: wa.me.)
+    s = s.replace(/\.+$/, '');
+    let num = '';
+    if (/^https?:\/\//i.test(s) || /^wa\.me\//i.test(s)) {
       try {
-        const u = new URL(s);
-        if (u.hostname.replace(/\.$/, '') === 'wa.me' || u.hostname.includes('whatsapp')) {
-          let num = u.pathname.replace(/\D/g, '');
-          if (num.length === 9) num = '244' + num;
-          if (num.length < 10) return null;
-          let out = 'https://wa.me/' + num;
-          if (texto) out += '?text=' + encodeURIComponent(texto);
-          return out;
+        const normalized = /^wa\.me\//i.test(s) ? ('https://' + s) : s;
+        const u = new URL(normalized);
+        const host = (u.hostname || '').replace(/\.$/, '');
+        if (host === 'wa.me' || host.includes('whatsapp')) {
+          num = (u.pathname || '').replace(/\D/g, '');
+        } else {
+          return s; // outro link http
         }
-        return s; // outro link http válido
       } catch (_) {
-        return null;
+        num = digitosTelefone(s);
       }
+    } else {
+      num = digitosTelefone(s);
     }
-    let num = digitosTelefone(s);
     if (!num) return null;
     if (num.length === 9) num = '244' + num;
-    // Angola: 244 + 9 dígitos = 12; aceitar 10–15 após normalizar
     if (num.length < 10 || num.length > 15) return null;
+    // Formato obrigatório: https://wa.me/ + dígitos
     let out = 'https://wa.me/' + num;
     if (texto) out += '?text=' + encodeURIComponent(texto);
     return out;
   }
 
   function linkParceiro(p) {
-    const fromWa = buildWhatsAppLink(p.link_whatsapp || p.whatsapp);
+    const fromWa = buildWhatsAppLink(p.link_whatsapp || p.whatsapp || p.telefone);
     if (fromWa) return fromWa;
     const url = (p.link_url || '').trim();
-    if (url && /^https?:\/\//i.test(url)) return url;
+    if (url && /^https?:\/\//i.test(url)) {
+      // Se for wa.me malformado, tentar sanitizar
+      const fixed = buildWhatsAppLink(url);
+      return fixed || url;
+    }
     return null;
   }
 
@@ -546,17 +551,32 @@
 
   function htmlDestaque(p) {
     let link = linkParceiro(p);
-    if (link && link.indexOf('wa.me/') !== -1 && link.indexOf('text=') === -1) {
+    if (link && link.indexOf('https://wa.me/') === 0 && link.indexOf('text=') === -1) {
       link += '?text=' + encodeURIComponent('Olá! Vi o vosso contacto no FacilitAngola.');
     }
     if (!link) {
       link = whatsappComercial('Olá! Vi um destaque local no FacilitAngola e gostaria de mais informação.');
     }
+    // Garantir barra após wa.me
+    if (link && /wa\.me[^/]/i.test(link)) {
+      link = link.replace(/wa\.me(?!\/)/i, 'wa.me/');
+    }
     const nome = p.nome || p.titulo || p.descricao || 'Parceiro local';
+    const cat = (p.categoria && p.categoria !== 'afiliado' && p.categoria !== 'destaque')
+      ? p.categoria
+      : '';
+    const img = urlImagemValida(p.imagem_url)
+      ? '<div class="destaque-img-wrap"><img class="destaque-img" src="' + escapeHtml(String(p.imagem_url).trim()) +
+        '" alt="' + escapeHtml(nome) + '" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>'
+      : '';
     const btn = '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>';
     return (
       '<article class="destaque-card" data-destaque-id="' + escapeHtml(p.id || '') + '">' +
-        '<span class="tag">Destaque Local</span>' +
+        img +
+        '<div class="destaque-tags">' +
+          '<span class="tag">Destaque Local</span>' +
+          (cat ? '<span class="tag tag-cat">' + escapeHtml(cat) + '</span>' : '') +
+        '</div>' +
         '<h3>' + escapeHtml(nome) + '</h3>' +
         '<p>' + escapeHtml(p.descricao || p.morada || '') + '</p>' +
         btn +

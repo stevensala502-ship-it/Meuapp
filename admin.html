@@ -209,10 +209,22 @@
         <h3 style="font-size:1rem;margin:0 0 12px;color:var(--primary)">Publicar Novo Anúncio</h3>
         <p class="muted" style="margin-bottom:14px">Cadastre clientes que pagaram via Multicaixa Express. O anúncio fica ativo na app conforme a duração do plano.</p>
 
-        <label for="ad-tipo">Tipo</label>
+        <label for="ad-tipo">Tipo de anúncio</label>
         <select id="ad-tipo">
           <option value="parceiro">Parceiro Destaque</option>
           <option value="banner">Banner Patrocinado</option>
+        </select>
+
+        <label for="ad-categoria">Tipo de Negócio / Categoria</label>
+        <select id="ad-categoria">
+          <option value="Restaurante/Alimentação">Restaurante/Alimentação</option>
+          <option value="Loja/Comércio">Loja/Comércio</option>
+          <option value="Serviços">Serviços</option>
+          <option value="Saúde/Estética">Saúde/Estética</option>
+          <option value="Tecnologia">Tecnologia</option>
+          <option value="Automóvel">Automóvel</option>
+          <option value="Imobiliário">Imobiliário</option>
+          <option value="Outros" selected>Outros</option>
         </select>
 
         <label for="ad-nome">Nome do Negócio</label>
@@ -220,6 +232,10 @@
 
         <label for="ad-desc">Descrição curta</label>
         <input type="text" id="ad-desc" maxlength="70" placeholder="Ex: Aberto até 22h • Entregas no Lobito" autocomplete="off">
+
+        <label for="ad-foto">Foto do Negócio / Produto</label>
+        <input type="file" id="ad-foto" accept="image/*">
+        <p class="muted" style="margin:-6px 0 12px;font-size:0.78rem">Opcional. Imagem enviada para o bucket público <code>anuncios</code>.</p>
 
         <label for="ad-wa">WhatsApp do Cliente (9 dígitos)</label>
         <input type="tel" id="ad-wa" maxlength="15" placeholder="923XXXXXX" autocomplete="off">
@@ -516,16 +532,34 @@
       }
     }
 
+    async function uploadFotoAnuncio(client, file) {
+      if (!file) return null;
+      var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!ext || ext.length > 5) ext = 'jpg';
+      var path = 'anuncios/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      var up = await client.storage.from('anuncios').upload(path, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type || 'image/jpeg'
+      });
+      if (up.error) throw up.error;
+      var pub = client.storage.from('anuncios').getPublicUrl(path);
+      return (pub && pub.data && pub.data.publicUrl) ? pub.data.publicUrl : null;
+    }
+
     async function publicarAnuncio() {
       var fb = $('ad-feedback');
       var btn = $('btn-publicar-anuncio');
       var tipo = ($('ad-tipo').value || 'parceiro').trim();
+      var categoria = ($('ad-categoria') && $('ad-categoria').value) ? $('ad-categoria').value.trim() : 'Outros';
       var nome = ($('ad-nome').value || '').trim();
       var desc = ($('ad-desc').value || '').trim().slice(0, 70);
       var wa = sanitizarWhatsAppAdmin($('ad-wa').value);
       var prov = ($('ad-provincia').value || '').trim();
       var mun = ($('ad-municipio').value || '').trim();
       var dias = parseInt($('ad-duracao').value || '30', 10);
+      var fotoInput = $('ad-foto');
+      var fotoFile = (fotoInput && fotoInput.files && fotoInput.files[0]) ? fotoInput.files[0] : null;
 
       if (!nome) {
         fb.style.color = 'var(--primary)';
@@ -551,6 +585,15 @@
       fb.textContent = 'A publicar…';
 
       try {
+        var imagemUrl = null;
+        if (fotoFile) {
+          fb.textContent = 'A enviar foto…';
+          imagemUrl = await uploadFotoAnuncio(r.client, fotoFile);
+        }
+
+        var waLink = wa ? ('https://wa.me/' + wa) : null;
+
+        fb.textContent = 'A gravar anúncio…';
         var res = await r.client.rpc('publicar_anuncio_admin', {
           senha_admin: senha,
           p_tipo: tipo,
@@ -559,7 +602,9 @@
           p_whatsapp: wa || null,
           p_provincia: prov || 'TODAS',
           p_municipio: mun || null,
-          p_dias: dias
+          p_dias: dias,
+          p_categoria: categoria,
+          p_imagem_url: imagemUrl
         });
         if (res.error) throw res.error;
 
@@ -571,20 +616,28 @@
         $('ad-wa').value = '';
         $('ad-municipio').value = '';
         $('ad-duracao').value = '30';
-        // Atualizar métricas em fundo
+        if ($('ad-categoria')) $('ad-categoria').value = 'Outros';
+        if ($('ad-foto')) $('ad-foto').value = '';
         try { loadClicks(); } catch (e) {}
       } catch (err) {
         var msg = (err && err.message) ? err.message : String(err);
         // Fallback: insert direto nas tabelas se RPC não existir
         try {
+          var imagemUrl2 = null;
+          if (fotoFile) {
+            try { imagemUrl2 = await uploadFotoAnuncio(r.client, fotoFile); } catch (ue) { console.warn(ue); }
+          }
           var expira = new Date(Date.now() + dias * 86400000).toISOString();
+          var waLink2 = wa ? ('https://wa.me/' + wa) : null;
           if (tipo === 'banner') {
             var insB = await r.client.from('banners_patrocinados').insert([{
               titulo: nome,
               descricao: desc,
-              link_url: wa ? ('https://wa.me/' + wa) : null,
-              link_destino: wa ? ('https://wa.me/' + wa) : null,
+              link_url: waLink2,
+              link_destino: waLink2,
               provincia: prov || 'TODAS',
+              categoria: categoria,
+              imagem_url: imagemUrl2,
               ativo: true,
               expira_em: expira
             }]).select().single();
@@ -595,10 +648,11 @@
               titulo: nome,
               descricao: desc,
               whatsapp: wa || null,
-              link_whatsapp: wa ? ('https://wa.me/' + wa) : null,
+              link_whatsapp: waLink2,
               provincia: prov || 'TODAS',
               municipio: mun || null,
-              categoria: 'destaque',
+              categoria: categoria,
+              imagem_url: imagemUrl2,
               ativo: true,
               expira_em: expira
             }]).select().single();
@@ -611,6 +665,8 @@
           $('ad-desc').value = '';
           $('ad-wa').value = '';
           $('ad-municipio').value = '';
+          if ($('ad-categoria')) $('ad-categoria').value = 'Outros';
+          if ($('ad-foto')) $('ad-foto').value = '';
         } catch (e2) {
           fb.style.color = 'var(--primary)';
           fb.textContent = 'Erro: ' + msg + (e2 && e2.message ? ' | ' + e2.message : '');
