@@ -133,6 +133,7 @@
         <button type="button" class="tab-btn active" data-panel="relatorios">Relatórios B2B</button>
         <button type="button" class="tab-btn" data-panel="metricas">Métricas de Cliques</button>
         <button type="button" class="tab-btn" data-panel="publicar">Publicar Anúncio</button>
+        <button type="button" class="tab-btn" data-panel="motoristas">Motoristas</button>
         <button type="button" class="secondary" id="btn-logout">Sair</button>
       </div>
 
@@ -265,6 +266,45 @@
           <p class="muted">Carregue a lista após entrar no painel.</p>
         </div>
       </div>
+
+      <div id="panel-motoristas" class="panel card">
+        <h3 style="font-size:1rem;margin:0 0 12px;color:var(--primary)">Motoristas / Entregadores</h3>
+        <p class="muted" style="margin-bottom:14px">Cadastre motoristas parceiros (Carro, Motorizada/Kupapata) visíveis na app por província e município.</p>
+
+        <label for="mot-nome">Nome</label>
+        <input type="text" id="mot-nome" maxlength="80" placeholder="Ex: João Silva" autocomplete="off">
+
+        <label for="mot-veiculo">Veículo</label>
+        <select id="mot-veiculo">
+          <option value="Carro">Carro</option>
+          <option value="Motorizada/Kupapata">Motorizada/Kupapata</option>
+          <option value="Carrinha">Carrinha</option>
+          <option value="Outro">Outro</option>
+        </select>
+
+        <label for="mot-wa">WhatsApp (9 dígitos)</label>
+        <input type="tel" id="mot-wa" maxlength="15" placeholder="923XXXXXX" autocomplete="off">
+
+        <label for="mot-provincia">Província</label>
+        <select id="mot-provincia"></select>
+
+        <label for="mot-municipio">Município</label>
+        <input type="text" id="mot-municipio" maxlength="60" placeholder="Ex: Lobito" autocomplete="off">
+
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <input type="checkbox" id="mot-ativo" checked style="width:auto;margin:0"> Ativo
+        </label>
+
+        <button type="button" id="btn-guardar-motorista" style="width:100%">Guardar motorista</button>
+        <p id="mot-feedback" class="muted" style="margin-top:10px"></p>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:20px 0 14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="font-size:0.95rem;margin:0;color:var(--primary)">Lista</h3>
+          <button type="button" class="secondary" id="btn-refresh-mot" style="padding:8px 12px">Atualizar</button>
+        </div>
+        <div id="lista-motoristas-admin" class="lista-anuncios"><p class="muted">—</p></div>
+      </div>
     </div>
   </div>
 
@@ -359,6 +399,17 @@
           o.textContent = p;
           if (p === 'Luanda') o.selected = true;
           adSel.appendChild(o);
+        });
+      }
+      var motSel = $('mot-provincia');
+      if (motSel) {
+        motSel.innerHTML = '';
+        PROVS.forEach(function (p) {
+          var o = document.createElement('option');
+          o.value = p;
+          o.textContent = p;
+          if (p === 'Luanda') o.selected = true;
+          motSel.appendChild(o);
         });
       }
     }
@@ -534,17 +585,112 @@
 
     async function uploadFotoAnuncio(client, file) {
       if (!file) return null;
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        throw new Error('O ficheiro selecionado não é uma imagem válida.');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('A imagem deve ter no máximo 5 MB.');
+      }
       var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!ext || ext.length > 5) ext = 'jpg';
-      var path = 'anuncios/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      // Caminho dentro do bucket (sem prefixo duplicado do nome do bucket)
+      var path = Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
       var up = await client.storage.from('anuncios').upload(path, file, {
         cacheControl: '3600',
         upsert: false,
         contentType: file.type || 'image/jpeg'
       });
-      if (up.error) throw up.error;
+      if (up.error) {
+        throw new Error(up.error.message || 'Falha no upload para o bucket anuncios');
+      }
       var pub = client.storage.from('anuncios').getPublicUrl(path);
-      return (pub && pub.data && pub.data.publicUrl) ? pub.data.publicUrl : null;
+      var url = (pub && pub.data && pub.data.publicUrl) ? pub.data.publicUrl : '';
+      if (!url) throw new Error('Não foi possível obter o URL público da imagem.');
+      return url;
+    }
+
+
+    async function guardarMotorista() {
+      var fb = $('mot-feedback');
+      var nome = ($('mot-nome').value || '').trim();
+      var veiculo = ($('mot-veiculo').value || 'Carro').trim();
+      var wa = sanitizarWhatsAppAdmin($('mot-wa').value);
+      var prov = ($('mot-provincia').value || '').trim();
+      var mun = ($('mot-municipio').value || '').trim();
+      var ativo = $('mot-ativo') ? $('mot-ativo').checked : true;
+      if (!nome) { fb.style.color = 'var(--primary)'; fb.textContent = 'Indique o nome.'; return; }
+      if (!wa || wa.length < 12) { fb.style.color = 'var(--primary)'; fb.textContent = 'WhatsApp inválido (9 dígitos).'; return; }
+      var r = ensureSb(true);
+      if (!r.client) { fb.style.color = 'var(--primary)'; fb.textContent = 'Sem Supabase'; return; }
+      fb.style.color = 'var(--muted)'; fb.textContent = 'A guardar…';
+      try {
+        var ins = await r.client.from('motoristas_parceiros').insert([{
+          nome: nome,
+          veiculo: veiculo,
+          whatsapp: wa,
+          provincia: prov || 'Luanda',
+          municipio: mun || null,
+          ativo: ativo
+        }]).select().single();
+        if (ins.error) throw ins.error;
+        fb.style.color = '#16A34A';
+        fb.textContent = 'Motorista guardado!';
+        $('mot-nome').value = '';
+        $('mot-wa').value = '';
+        $('mot-municipio').value = '';
+        loadMotoristasAdmin();
+      } catch (err) {
+        fb.style.color = 'var(--primary)';
+        fb.textContent = 'Erro: ' + ((err && err.message) || err);
+      }
+    }
+
+    async function loadMotoristasAdmin() {
+      var box = $('lista-motoristas-admin');
+      if (!box) return;
+      box.innerHTML = '<p class="muted">A carregar…</p>';
+      var r = ensureSb();
+      if (!r.client) { box.innerHTML = '<p class="err">Sem Supabase</p>'; return; }
+      try {
+        var res = await r.client.from('motoristas_parceiros').select('*').order('created_at', { ascending: false }).limit(80);
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        if (!rows.length) { box.innerHTML = '<p class="muted">Ainda sem motoristas.</p>'; return; }
+        box.innerHTML = rows.map(function (d) {
+          return '<div class="ad-row">' +
+            '<div class="ad-row-top"><div><h4>' + (d.nome || '—') + '</h4>' +
+            '<div class="ad-meta">' + (d.veiculo || '') + ' · ' + (d.provincia || '') +
+            (d.municipio ? ' / ' + d.municipio : '') + ' · ' + (d.whatsapp || '') + '</div></div>' +
+            '<span class="ad-badge ' + (d.ativo ? 'ativo' : 'desativado') + '">' + (d.ativo ? 'Ativo' : 'Off') + '</span></div>' +
+            '<div class="ad-actions">' +
+            '<button type="button" class="secondary btn-mot-toggle" data-id="' + d.id + '" data-next="' + (d.ativo ? '0' : '1') + '">' +
+            (d.ativo ? 'Desativar' : 'Ativar') + '</button>' +
+            '<button type="button" class="btn-danger btn-mot-del" data-id="' + d.id + '">Apagar</button>' +
+            '</div></div>';
+        }).join('');
+        box.querySelectorAll('.btn-mot-toggle').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            var id = btn.getAttribute('data-id');
+            var next = btn.getAttribute('data-next') === '1';
+            var rr = ensureSb(true);
+            if (!rr.client) return;
+            await rr.client.from('motoristas_parceiros').update({ ativo: next }).eq('id', id);
+            loadMotoristasAdmin();
+          });
+        });
+        box.querySelectorAll('.btn-mot-del').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            if (!confirm('Apagar motorista?')) return;
+            var id = btn.getAttribute('data-id');
+            var rr = ensureSb(true);
+            if (!rr.client) return;
+            await rr.client.from('motoristas_parceiros').delete().eq('id', id);
+            loadMotoristasAdmin();
+          });
+        });
+      } catch (err) {
+        box.innerHTML = '<p class="err">Erro: ' + ((err && err.message) || err) + ' — Crie a tabela motoristas_parceiros no SQL.</p>';
+      }
     }
 
     async function publicarAnuncio() {
@@ -588,7 +734,23 @@
         var imagemUrl = null;
         if (fotoFile) {
           fb.textContent = 'A enviar foto…';
-          imagemUrl = await uploadFotoAnuncio(r.client, fotoFile);
+          try {
+            imagemUrl = await uploadFotoAnuncio(r.client, fotoFile);
+          } catch (upErr) {
+            var upMsg = (upErr && upErr.message) ? upErr.message : String(upErr);
+            fb.style.color = 'var(--primary)';
+            fb.textContent = 'Erro no upload da foto: ' + upMsg;
+            alert('Erro no upload da foto: ' + upMsg + '\n\nVerifique se o bucket público "anuncios" existe e permite upload (policies).');
+            btn.disabled = false;
+            return;
+          }
+          if (!imagemUrl) {
+            fb.style.color = 'var(--primary)';
+            fb.textContent = 'Upload concluído sem URL público.';
+            alert('A foto foi enviada mas não foi possível obter o URL público (imagem_url).');
+            btn.disabled = false;
+            return;
+          }
         }
 
         var waLink = wa ? ('https://wa.me/' + wa) : null;
@@ -608,8 +770,21 @@
         });
         if (res.error) throw res.error;
 
+        // Garantir imagem_url na linha criada (caso a RPC antiga ignore o parâmetro)
+        try {
+          var newId = res.data && (res.data.id || (res.data[0] && res.data[0].id));
+          if (imagemUrl && newId) {
+            var table = tipo === 'banner' ? 'banners_patrocinados' : 'parceiros_destaque';
+            await r.client.from(table).update({ imagem_url: imagemUrl, categoria: categoria }).eq('id', newId);
+          }
+        } catch (fixErr) {
+          console.warn('update imagem_url', fixErr);
+        }
+
         fb.style.color = '#16A34A';
-        fb.textContent = 'Anúncio publicado com sucesso!';
+        fb.textContent = imagemUrl
+          ? 'Anúncio publicado com sucesso! (com foto)'
+          : 'Anúncio publicado com sucesso!';
         try { loadAnunciosAdmin(); } catch (e) {}
         $('ad-nome').value = '';
         $('ad-desc').value = '';
@@ -623,9 +798,15 @@
         var msg = (err && err.message) ? err.message : String(err);
         // Fallback: insert direto nas tabelas se RPC não existir
         try {
-          var imagemUrl2 = null;
-          if (fotoFile) {
-            try { imagemUrl2 = await uploadFotoAnuncio(r.client, fotoFile); } catch (ue) { console.warn(ue); }
+          var imagemUrl2 = imagemUrl || null;
+          if (fotoFile && !imagemUrl2) {
+            try {
+              imagemUrl2 = await uploadFotoAnuncio(r.client, fotoFile);
+            } catch (ue) {
+              var um = (ue && ue.message) ? ue.message : String(ue);
+              alert('Erro no upload da foto: ' + um);
+              throw ue;
+            }
           }
           var expira = new Date(Date.now() + dias * 86400000).toISOString();
           var waLink2 = wa ? ('https://wa.me/' + wa) : null;
@@ -896,6 +1077,7 @@
         btn.classList.add('active');
         $('panel-' + btn.dataset.panel).classList.add('active');
         if (btn.dataset.panel === 'publicar') { try { loadAnunciosAdmin(); } catch (e) {} }
+        if (btn.dataset.panel === 'motoristas') { try { loadMotoristasAdmin(); } catch (e) {} }
       });
     });
 
@@ -909,6 +1091,10 @@
     $('btn-load-clicks').addEventListener('click', loadClicks);
     var btnPub = $('btn-publicar-anuncio');
     if (btnPub) btnPub.addEventListener('click', publicarAnuncio);
+    var btnMotSave = $('btn-guardar-motorista');
+    if (btnMotSave) btnMotSave.addEventListener('click', guardarMotorista);
+    var btnMotRef = $('btn-refresh-mot');
+    if (btnMotRef) btnMotRef.addEventListener('click', loadMotoristasAdmin);
     var btnRefAds = $('btn-refresh-ads');
     if (btnRefAds) btnRefAds.addEventListener('click', loadAnunciosAdmin);
 

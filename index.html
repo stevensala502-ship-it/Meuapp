@@ -62,18 +62,19 @@
         </button>
       </div>
 
-      <a id="sponsor-banner" class="sponsor-banner fallback" href="#anunciar" target="_blank" rel="noopener">
+      <a id="sponsor-banner" class="sponsor-banner fallback" href="#anunciar" rel="noopener">
         <span class="sponsor-megaphone" aria-hidden="true">📢</span>
-        <span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span>
+        <span class="sponsor-text">Anuncie no FacilitAngola — Fala connosco e destaque o seu negócio</span>
         <span class="sponsor-arrow" aria-hidden="true">›</span>
       </a>
 
-      <div id="afiliado-bar" class="afiliado-bar">
-        <div class="afiliado-inner apoio-local">
-          <span class="afiliado-text">Precisas de apoio com entregas, transporte ou serviços locais na tua província? Fala connosco — ou anuncie o seu negócio.</span>
-          <button type="button" class="btn-afiliado" id="btn-apoio-anunciar">Anunciar / Planos</button>
+      <div id="motorista-bar" class="motorista-bar">
+        <div class="motorista-inner">
+          <span class="motorista-text">🚙 Precisas de apoio com entregas, transporte 🛵 ou serviços locais na tua localização? Contacte um motorista próximo.</span>
+          <button type="button" class="btn-motorista" id="btn-contactar-motorista">Contactar Motorista</button>
         </div>
       </div>
+      <div id="afiliado-bar" class="afiliado-bar hidden"></div>
 
       <div class="section-head">
         <h2>Últimos Reportes</h2>
@@ -108,39 +109,92 @@
             <a class="btn-mini" href="tel:112">Ligar 112</a>
           </div>
         </article>
+
+        <h3 class="guia-cat-title">Identificação</h3>
         <article class="guia-card">
-          <h3>📄 Documentos — BI (1.ª Via)</h3>
+          <h3>📄 Bilhete de Identidade (BI)</h3>
           <ul class="guia-list">
-            <li>Presença obrigatória do requerente</li>
-            <li>Assento de Nascimento ou Cédula Pessoal</li>
-            <li>Cópia do BI de um dos pais (quando aplicável)</li>
-            <li>Custo: gratuito até 11 anos; <strong>455 Kz</strong> a partir dos 12</li>
+            <li><strong>1.ª via:</strong> Assento/Cédula; cópia do BI de um dos pais (se aplicável). Gratuito até 11 anos; <strong>455 Kz</strong> a partir dos 12.</li>
+            <li><strong>Renovação:</strong> BI caducado + RUPE — 455 Kz.</li>
+            <li><strong>2.ª via (extravio):</strong> participação policial + RUPE — cerca de 3.828 Kz.</li>
+            <li><strong>Onde:</strong> Arquivo de Identificação / SIAC.</li>
           </ul>
         </article>
         <article class="guia-card">
-          <h3>📄 BI — Renovação / 2.ª Via</h3>
+          <h3>📋 Registo Criminal</h3>
           <ul class="guia-list">
-            <li><strong>Renovação:</strong> BI caducado + RUPE — 455 Kz</li>
-            <li><strong>2.ª via (extravio):</strong> participação policial + RUPE — 3.828 Kz</li>
-            <li>Local: Posto de Identificação ou SIAC</li>
+            <li>Certificado de registo criminal (emprego, viagens, processos).</li>
+            <li><strong>Onde:</strong> Guiché Único / SIAC (Ministério da Justiça).</li>
           </ul>
         </article>
+        <article class="guia-card">
+          <h3>👶 Certidão de Nascimento / Assento</h3>
+          <ul class="guia-list">
+            <li>Certidão ou assento de nascimento.</li>
+            <li><strong>Onde:</strong> Conservatória do Registo Civil / Balcão Único.</li>
+          </ul>
+        </article>
+
+        <h3 class="guia-cat-title">Viagem</h3>
+        <article class="guia-card">
+          <h3>🛂 Passaporte Ordinário</h3>
+          <ul class="guia-list">
+            <li>Emissão e renovação: BI válido, fotos tipo passe, formulário e taxas SME.</li>
+            <li><strong>Onde:</strong> Serviços de Migração e Estrangeiros (SME).</li>
+          </ul>
+        </article>
+
+        <h3 class="guia-cat-title">Veículos</h3>
+        <article class="guia-card">
+          <h3>🚗 Carta de Condução</h3>
+          <ul class="guia-list">
+            <li>Renovação: BI, carta caducada, atestado médico e fotos.</li>
+            <li><strong>Onde:</strong> DTSER / estruturas do INATTER.</li>
+          </ul>
+        </article>
+        <article class="guia-card">
+          <h3>📘 Livrete / Título de Propriedade</h3>
+          <ul class="guia-list">
+            <li>Registo de propriedade do veículo.</li>
+            <li><strong>Onde:</strong> serviços de registo automóvel / INATTER.</li>
+          </ul>
+        </article>
+
+        <h3 class="guia-cat-title">Negócios e Fiscalidade</h3>
+        <article class="guia-card">
+          <h3>🔢 NIF (Identificação Fiscal)</h3>
+          <ul class="guia-list">
+            <li>BI original e cópia — Repartições Fiscais (AGT) ou Portal do Contribuinte.</li>
+          </ul>
+        </article>
+        <article class="guia-card">
+          <h3>🏢 Alvará Comercial &amp; Empresa (GUE)</h3>
+          <ul class="guia-list">
+            <li>Constituição de empresa e alvará comercial no Guiché Único da Empresa (GUE).</li>
+            <li>Prepare BI/NIF dos sócios e objeto social.</li>
+          </ul>
+        </article>
+        <article class="guia-card">
+          <h3>🏠 Registo Predial</h3>
+          <ul class="guia-list">
+            <li>Registo e certidões prediais — Conservatórias / Balcão Único.</li>
+          </ul>
+        </article>
+
+        <h3 class="guia-cat-title">Cotidiano</h3>
         <article class="guia-card">
           <h3>🛒 Cesta Básica — Referência</h3>
           <ul class="guia-list">
-            <li>Arroz 25 kg · Óleo vegetal 1 L · Fuba de milho</li>
-            <li>Açúcar · Feijão · Sabão</li>
-            <li>Fonte: INE / MINCOM &amp; monitorização comunitária</li>
-            <li>Publica preços reais no Radar (+)</li>
+            <li>Arroz · Óleo · Fuba · Açúcar · Feijão · Sabão</li>
+            <li>Fonte: INE / MINCOM &amp; Radar comunitário</li>
           </ul>
         </article>
         <article class="guia-card">
           <h3>🩹 Dicas rápidas</h3>
           <ul class="guia-list">
             <li>Corte de energia: desliga aparelhos sensíveis</li>
-            <li>Água duvidosa: ferva 1 minuto antes de beber</li>
-            <li>Farmácia de turno: confirma stock antes de te deslocares</li>
-            <li>ATM sem dinheiro: reporta no app para a comunidade</li>
+            <li>Água duvidosa: ferva 1 minuto</li>
+            <li>Farmácia de turno: confirma stock antes de ir</li>
           </ul>
         </article>
       </div>
@@ -234,6 +288,24 @@
 
 
   <!-- Modal Comercial -->
+  <div id="modal-motoristas" class="modal hidden">
+    <div class="modal-content">
+      <h2>Motoristas próximos</h2>
+      <p class="comercial-intro" id="motoristas-sub">Na sua província/município</p>
+      <div id="lista-motoristas" class="lista-motoristas">
+        <p class="muted">A carregar…</p>
+      </div>
+      <div class="apps-rapidas">
+        <p class="muted" style="margin-bottom:8px">Ou peça corrida numa app:</p>
+        <div class="apps-btns">
+          <a class="btn-app" href="https://www.heetch.com/" target="_blank" rel="noopener">Heetch</a>
+          <a class="btn-app" href="https://rida.com/" target="_blank" rel="noopener">Rida</a>
+        </div>
+      </div>
+      <button type="button" id="btn-motoristas-close" class="btn-secondary">Fechar</button>
+    </div>
+  </div>
+
   <div id="modal-comercial" class="modal hidden">
     <div class="modal-content modal-comercial">
       <h2>Anuncie no FacilitAngola</h2>

@@ -223,10 +223,20 @@
   }
 
   function urlImagemValida(url) {
-    if (!url) return false;
+    if (url == null) return false;
     const u = String(url).trim();
-    if (!u || u === '#' || u === 'null' || u === 'undefined') return false;
-    return /^https?:\/\//i.test(u) || u.indexOf('/') === 0;
+    if (!u || u === '#' || u === 'null' || u === 'undefined' || u === 'None') return false;
+    // http(s), paths relativos ou URLs do storage Supabase
+    return /^https?:\/\//i.test(u) || u.indexOf('/') === 0 || u.indexOf('supabase') !== -1;
+  }
+
+  function resolverImagemAnuncio(p) {
+    if (!p) return '';
+    const candidates = [p.imagem_url, p.image_url, p.foto_url, p.foto, p.imagem];
+    for (let i = 0; i < candidates.length; i++) {
+      if (urlImagemValida(candidates[i])) return String(candidates[i]).trim();
+    }
+    return '';
   }
 
   // ========== BANNER ==========
@@ -246,7 +256,7 @@
     // Layout em linha: megafone | texto | seta — sem <img>
     box.innerHTML =
       '<span class="sponsor-megaphone" aria-hidden="true">📢</span>' +
-      '<span class="sponsor-text">Anuncie no FacilitAngola — Destaque o seu negócio</span>' +
+      '<span class="sponsor-text">Anuncie no FacilitAngola — Fala connosco e destaque o seu negócio</span>' +
       '<span class="sponsor-arrow" aria-hidden="true">›</span>';
     box.onclick = (e) => {
       e.preventDefault();
@@ -423,16 +433,24 @@
     if (!sb) return [];
     try {
       const agora = new Date().toISOString();
-      let q = sb
+      // Colunas explícitas — inclui imagem_url
+      const COLS = 'id, nome, titulo, descricao, whatsapp, link_whatsapp, link_url, provincia, municipio, categoria, imagem_url, ativo, expira_em, created_at';
+      let { data, error } = await sb
         .from('parceiros_destaque')
-        .select('*')
+        .select(COLS)
         .eq('ativo', true)
         .gt('expira_em', agora)
+        .order('created_at', { ascending: false })
         .limit(20);
-      let { data, error } = await q;
-      // Se a coluna expira_em ainda não existir / filtro falhar, fallback suave
+      // Fallback se filtro expira_em ou colunas falharem
       if (error) {
-        const r2 = await sb.from('parceiros_destaque').select('*').eq('ativo', true).limit(20);
+        console.warn('destaques query:', error.message);
+        const r2 = await sb
+          .from('parceiros_destaque')
+          .select('*')
+          .eq('ativo', true)
+          .order('created_at', { ascending: false })
+          .limit(20);
         data = r2.data;
         error = r2.error;
       }
@@ -458,14 +476,10 @@
 
   // ========== AFILIADO (faixa de ação rápida) ==========
   function mostrarApoioPadrao(bar) {
-    bar.innerHTML =
-      '<div class="afiliado-inner apoio-local">' +
-        '<span class="afiliado-text">Precisas de apoio com entregas, transporte ou serviços locais na tua província? Fala connosco — ou anuncie o seu negócio.</span>' +
-        '<button type="button" class="btn-afiliado" id="btn-apoio-anunciar">Anunciar / Planos</button>' +
-      '</div>';
-    bar.classList.remove('hidden');
-    const b = bar.querySelector('#btn-apoio-anunciar');
-    if (b) b.addEventListener('click', (e) => { e.preventDefault(); abrirModalComercial(); });
+    // Já não substitui o card de motoristas — apenas esconde faixa afiliado vazia
+    if (!bar) return;
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
   }
 
   async function carregarAfiliado() {
@@ -474,16 +488,9 @@
     bar.classList.add('hidden');
     bar.innerHTML = '';
 
-    // Sem filtro de categoria: mostra card de apoio provincial padrão
-    if (!activeFilter) {
-      mostrarApoioPadrao(bar);
-      return;
-    }
-
-    if (!sb) {
-      mostrarApoioPadrao(bar);
-      return;
-    }
+    // Só mostra faixa de parceiro afiliado quando há filtro de categoria ativo
+    if (!activeFilter) return;
+    if (!sb) return;
 
     try {
       const agora = new Date().toISOString();
@@ -519,7 +526,6 @@
       const match = pool.find((p) => p.subcategoria === activeFilter || p.filtro === activeFilter) || pool[0];
 
       if (!match) {
-        mostrarApoioPadrao(bar);
         return;
       }
 
@@ -545,7 +551,7 @@
       }
     } catch (err) {
       console.warn('Afiliado indisponível', err);
-      mostrarApoioPadrao(bar);
+      
     }
   }
 
@@ -557,7 +563,6 @@
     if (!link) {
       link = whatsappComercial('Olá! Vi um destaque local no FacilitAngola e gostaria de mais informação.');
     }
-    // Garantir barra após wa.me
     if (link && /wa\.me[^/]/i.test(link)) {
       link = link.replace(/wa\.me(?!\/)/i, 'wa.me/');
     }
@@ -565,23 +570,98 @@
     const cat = (p.categoria && p.categoria !== 'afiliado' && p.categoria !== 'destaque')
       ? p.categoria
       : '';
-    const img = urlImagemValida(p.imagem_url)
-      ? '<div class="destaque-img-wrap"><img class="destaque-img" src="' + escapeHtml(String(p.imagem_url).trim()) +
-        '" alt="' + escapeHtml(nome) + '" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></div>'
-      : '';
+    const imgUrl = resolverImagemAnuncio(p);
+    const avatar = imgUrl
+      ? ('<img class="destaque-avatar" src="' + escapeHtml(imgUrl) + '" alt="' + escapeHtml(nome) + '" ' +
+         'loading="lazy" decoding="async" width="64" height="64" ' +
+         'onerror="this.style.display=\'none\'">')
+      : '<div class="destaque-avatar destaque-avatar-ph" aria-hidden="true">' + escapeHtml((nome || '?').charAt(0).toUpperCase()) + '</div>';
     const btn = '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>';
     return (
       '<article class="destaque-card" data-destaque-id="' + escapeHtml(p.id || '') + '">' +
-        img +
         '<div class="destaque-tags">' +
           '<span class="tag">Destaque Local</span>' +
           (cat ? '<span class="tag tag-cat">' + escapeHtml(cat) + '</span>' : '') +
         '</div>' +
-        '<h3>' + escapeHtml(nome) + '</h3>' +
-        '<p>' + escapeHtml(p.descricao || p.morada || '') + '</p>' +
+        '<div class="destaque-row">' +
+          avatar +
+          '<div class="destaque-body">' +
+            '<h3>' + escapeHtml(nome) + '</h3>' +
+            '<p>' + escapeHtml(p.descricao || p.morada || '') + '</p>' +
+          '</div>' +
+        '</div>' +
         btn +
       '</article>'
     );
+  }
+
+
+  // ========== MOTORISTAS ==========
+  async function abrirModalMotoristas() {
+    const m = document.getElementById('modal-motoristas');
+    const lista = document.getElementById('lista-motoristas');
+    const sub = document.getElementById('motoristas-sub');
+    if (!m || !lista) return;
+    const nomeP = nomeProvincia(provincia);
+    const mun = municipio || 'todos os municípios';
+    if (sub) sub.textContent = nomeP + (municipio ? ' · ' + municipio : '');
+    lista.innerHTML = '<p class="muted">A procurar motoristas…</p>';
+    m.classList.remove('hidden');
+
+    if (!sb) {
+      lista.innerHTML = '<p class="muted">Sem ligação. Tente Heetch ou Rida abaixo, ou volte mais tarde.</p>';
+      return;
+    }
+    try {
+      let q = sb.from('motoristas_parceiros').select('id, nome, veiculo, whatsapp, provincia, municipio, ativo').eq('ativo', true).limit(40);
+      const { data, error } = await q;
+      if (error) throw error;
+      const nomeProv = (GEO[provincia] && GEO[provincia].nome) || provincia;
+      let rows = (data || []).filter((d) => {
+        const pv = (d.provincia || '').trim();
+        const okP = !pv || pv === 'TODAS' || pv === provincia || pv === nomeProv;
+        if (!okP) return false;
+        if (!municipio) return true;
+        const mu = (d.municipio || '').trim().toLowerCase();
+        return !mu || mu === String(municipio).toLowerCase();
+      });
+      // Preferir mesmo município primeiro
+      rows.sort((a, b) => {
+        const am = (a.municipio || '').toLowerCase() === String(municipio || '').toLowerCase() ? 0 : 1;
+        const bm = (b.municipio || '').toLowerCase() === String(municipio || '').toLowerCase() ? 0 : 1;
+        return am - bm;
+      });
+      if (!rows.length) {
+        lista.innerHTML = '<p class="muted">Ainda sem motoristas cadastrados nesta zona. Use Heetch ou Rida, ou tente outra localização.</p>';
+        return;
+      }
+      lista.innerHTML = rows.map((d) => {
+        const wa = buildWhatsAppLink(d.whatsapp, 'Olá! Vi o seu contacto de motorista/entregador no FacilitAngola.');
+        const veic = d.veiculo || 'Transporte';
+        return (
+          '<div class="motorista-card">' +
+            '<div class="motorista-info">' +
+              '<strong>' + escapeHtml(d.nome || 'Motorista') + '</strong>' +
+              '<span class="muted">' + escapeHtml(veic) +
+                (d.municipio ? ' · ' + escapeHtml(d.municipio) : '') +
+              '</span>' +
+            '</div>' +
+            (wa
+              ? '<a class="btn-mini" style="background:#16A34A" href="' + escapeHtml(wa) + '" target="_blank" rel="noopener">WhatsApp</a>'
+              : '<span class="muted">Sem WhatsApp</span>') +
+          '</div>'
+        );
+      }).join('');
+    } catch (err) {
+      console.warn(err);
+      lista.innerHTML = '<p class="err">Não foi possível carregar motoristas: ' +
+        escapeHtml((err && err.message) || String(err)) + '</p>';
+    }
+  }
+
+  function fecharModalMotoristas() {
+    const m = document.getElementById('modal-motoristas');
+    if (m) m.classList.add('hidden');
   }
 
   // (sem dados fictícios — lista vazia até haver reportes reais)
@@ -1059,15 +1139,14 @@
     const btnCopy = document.getElementById('btn-copiar-express');
     if (btnCopy) btnCopy.addEventListener('click', copiarExpress);
 
-    // Card de apoio padrão também pode abrir modal (delegação)
-    const apoioBar = document.getElementById('afiliado-bar');
-    if (apoioBar) {
-      apoioBar.addEventListener('click', (e) => {
-        const t = e.target;
-        if (t && t.id === 'btn-apoio-anunciar') {
-          e.preventDefault();
-          abrirModalComercial();
-        }
+    const btnMot = document.getElementById('btn-contactar-motorista');
+    if (btnMot) btnMot.addEventListener('click', abrirModalMotoristas);
+    const closeMot = document.getElementById('btn-motoristas-close');
+    if (closeMot) closeMot.addEventListener('click', fecharModalMotoristas);
+    const modalMot = document.getElementById('modal-motoristas');
+    if (modalMot) {
+      modalMot.addEventListener('click', (e) => {
+        if (e.target === modalMot) fecharModalMotoristas();
       });
     }
     const aboutClose = $('#btn-about-close');

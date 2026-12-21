@@ -314,3 +314,21 @@ grant execute on function public.publicar_anuncio_admin(text, text, text, text, 
 
 -- Storage: criar bucket público "anuncios" no dashboard se ainda não existir
 -- insert into storage.buckets (id, name, public) values ('anuncios', 'anuncios', true) on conflict do nothing;
+
+
+-- Motoristas / entregadores parceiros
+create table if not exists public.motoristas_parceiros (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null,
+  veiculo text,
+  whatsapp text,
+  provincia text,
+  municipio text,
+  ativo boolean default true,
+  created_at timestamptz default now()
+);
+alter table public.motoristas_parceiros enable row level security;
+create policy if not exists "leitura motoristas ativos" on public.motoristas_parceiros for select using (true);
+create policy if not exists "insert motoristas anon" on public.motoristas_parceiros for insert with check (true);
+create policy if not exists "update motoristas anon" on public.motoristas_parceiros for update using (true);
+create policy if not exists "delete motoristas anon" on public.motoristas_parceiros for delete using (true);
