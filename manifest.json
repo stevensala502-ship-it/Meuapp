@@ -1,23 +1,29 @@
 {
   "name": "FacilitAngola",
   "short_name": "FacilitAngola",
-  "description": "Utilidade pública em tempo real nas 21 províncias de Angola. ATMs, farmácias, luz, água e cesta básica.",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Utilidade pública em tempo real nas 21 províncias de Angola.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F4F4F5",
-  "theme_color": "#DC2626",
+  "background_color": "#ffffff",
+  "theme_color": "#dc2626",
   "lang": "pt",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon.png",
+      "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

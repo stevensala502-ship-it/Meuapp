@@ -688,10 +688,49 @@
     }
     try {
       const all = JSON.parse(localStorage.getItem('fa_alertas') || '{}');
-      return all[provinciaKey] || [];
+      const lista = all[provinciaKey] || [];
+      // Ignorar restos de exemplos antigos (demo_*)
+      return lista.filter(function (r) {
+        const id = String((r && r.id) || '');
+        if (id.indexOf('demo_') === 0) return false;
+        const txt = JSON.stringify(r || {}).toLowerCase();
+        if (txt.indexOf('frqmgo') !== -1) return false;
+        return true;
+      });
     } catch (_) {
       return [];
     }
+  }
+
+  /** Remove exemplos antigos do localStorage (uma vez) */
+  function limparAlertasDemoLocais() {
+    try {
+      const raw = localStorage.getItem('fa_alertas');
+      if (!raw) return;
+      const all = JSON.parse(raw);
+      let changed = false;
+      Object.keys(all).forEach(function (k) {
+        if (k.indexOf('__') === 0) {
+          delete all[k];
+          changed = true;
+          return;
+        }
+        if (!Array.isArray(all[k])) return;
+        const filtered = all[k].filter(function (r) {
+          const id = String((r && r.id) || '');
+          if (id.indexOf('demo_') === 0) return false;
+          const txt = JSON.stringify(r || {}).toLowerCase();
+          if (txt.indexOf('frqmgo') !== -1) return false;
+          if (txt.indexOf('exemplo demonstrativo') !== -1) return false;
+          return true;
+        });
+        if (filtered.length !== all[k].length) {
+          all[k] = filtered;
+          changed = true;
+        }
+      });
+      if (changed) localStorage.setItem('fa_alertas', JSON.stringify(all));
+    } catch (_) {}
   }
 
   async function enviarReporte(payload) {
@@ -866,7 +905,7 @@
 
     let html = destaques.map(htmlDestaque).join('');
     if (!lista.length && !destaques.length) {
-      el.innerHTML = html + '<div class="empty"><strong>Ainda sem reportes nesta zona.</strong>Sê o primeiro a partilhar!</div>';
+      el.innerHTML = html + '<div class="empty"><strong>Ainda não existem reportes nesta localização.</strong></div>';
       return;
     }
     html += lista.map(htmlReporte).join('');
@@ -894,10 +933,7 @@
     if (!feed) return;
     if (!lista.length) {
       feed.innerHTML =
-        '<div class="empty"><strong>Ainda sem reportes em ' + escapeHtml(nomeProvincia(provincia)) +
-        '.</strong>Sê o primeiro a partilhar!' +
-        (!USE_SUPABASE ? '<br><span class="demo-tag">Sem ligação — a mostrar dados guardados neste dispositivo</span>' : '') +
-        '</div>';
+        '<div class="empty"><strong>Ainda não existem reportes nesta localização.</strong></div>';
       return;
     }
     feed.innerHTML = lista.map(htmlReporte).join('');
@@ -1181,6 +1217,7 @@
   }
 
   async function init() {
+    limparAlertasDemoLocais();
     preencherProvincias();
     preencherMunicipios();
     bindEvents();
