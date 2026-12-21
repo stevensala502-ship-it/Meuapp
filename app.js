@@ -1118,6 +1118,27 @@
     const about = $('#btn-about');
     if (about) about.addEventListener('click', () => $('#modal-about').classList.remove('hidden'));
 
+    const btnPrivacy = document.getElementById('btn-privacy');
+    if (btnPrivacy) {
+      btnPrivacy.addEventListener('click', () => {
+        const mp = document.getElementById('modal-privacy');
+        if (mp) mp.classList.remove('hidden');
+      });
+    }
+    const btnPrivacyClose = document.getElementById('btn-privacy-close');
+    if (btnPrivacyClose) {
+      btnPrivacyClose.addEventListener('click', () => {
+        const mp = document.getElementById('modal-privacy');
+        if (mp) mp.classList.add('hidden');
+      });
+    }
+    const modalPrivacy = document.getElementById('modal-privacy');
+    if (modalPrivacy) {
+      modalPrivacy.addEventListener('click', (e) => {
+        if (e.target === modalPrivacy) modalPrivacy.classList.add('hidden');
+      });
+    }
+
     const openComercial = document.getElementById('btn-open-comercial');
     if (openComercial) openComercial.addEventListener('click', abrirModalComercial);
     const closeComercial = document.getElementById('btn-comercial-close');

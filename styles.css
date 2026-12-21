@@ -328,13 +328,18 @@ main {
 }
 
 /* Guia */
-.guia-cards { display: flex; flex-direction: column; gap: 12px; }
+.guia-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 8px;
+}
 .guia-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-  box-shadow: var(--shadow);
+  background: #FFFFFF;
+  border: 1px solid #E4E4E7;
+  border-radius: 16px;
+  padding: 16px 16px 14px;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.06);
 }
 .guia-card h3 {
   font-size: 0.95rem;
@@ -1008,3 +1013,25 @@ header img.logo-img,
   margin: 16px 0 8px;
   font-weight: 800;
 }
+
+.guia-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 18px 8px 28px;
+  margin-top: 8px;
+  border-top: 1px solid #E4E4E7;
+}
+.footer-link, .footer-link-a {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  font-size: 0.78rem;
+  color: #71717A;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.footer-link:active, .footer-link-a:active { color: #DC2626; }

@@ -585,20 +585,31 @@
 
     async function uploadFotoAnuncio(client, file) {
       if (!file) return null;
-      if (!file.type || file.type.indexOf('image/') !== 0) {
+      // iOS/Safari por vezes reporta type vazio — aceitar se for File com tamanho
+      var tipo = (file.type || '').toLowerCase();
+      if (tipo && tipo.indexOf('image/') !== 0) {
         throw new Error('O ficheiro selecionado não é uma imagem válida.');
       }
       if (file.size > 5 * 1024 * 1024) {
         throw new Error('A imagem deve ter no máximo 5 MB.');
       }
-      var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!file.size) {
+        throw new Error('Ficheiro vazio. Tente escolher a foto novamente.');
+      }
+      var ext = (file.name && file.name.split('.').pop()) || 'jpg';
+      ext = String(ext).toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!ext || ext.length > 5) ext = 'jpg';
-      // Caminho dentro do bucket (sem prefixo duplicado do nome do bucket)
       var path = Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.' + ext;
-      var up = await client.storage.from('anuncios').upload(path, file, {
+
+      // Safari/iPhone: enviar ArrayBuffer evita "No content provided"
+      var fileBuffer = await file.arrayBuffer();
+      var contentType = file.type || 'image/jpeg';
+      var blob = new Blob([fileBuffer], { type: contentType });
+
+      var up = await client.storage.from('anuncios').upload(path, blob, {
         cacheControl: '3600',
-        upsert: false,
-        contentType: file.type || 'image/jpeg'
+        upsert: true,
+        contentType: contentType
       });
       if (up.error) {
         throw new Error(up.error.message || 'Falha no upload para o bucket anuncios');

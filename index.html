@@ -198,20 +198,12 @@
           </ul>
         </article>
       </div>
-      <article class="guia-card b2b-card">
-        <h3>Para Empresas e Instituições</h3>
-        <p style="font-size:0.85rem;color:#475569;margin-bottom:10px">
-          Marcas e gestores podem solicitar relatórios estatísticos urbanos agregados
-          (conformes à Lei n.º 22/11 — sem dados pessoais). Veja os planos de destaque e publicidade.
-        </p>
-        <button type="button" id="btn-open-comercial" class="btn-mini" style="background:#CE1126;border:none;cursor:pointer">Ver planos / Anunciar</button>
-      </article>
-      <article class="privacy-card">
-        <h3>Privacidade e Dados (Lei n.º 22/11)</h3>
-        <p>O FacilitAngola não recolhe nem vende dados pessoais dos utilizadores. Os reportes são anónimos e usados exclusivamente para utilidade pública e estatísticas urbanas agregadas. Não pedimos nome, BI, telefone nem localização GPS da residência.</p>
-      </article>
-      <button type="button" id="btn-about" class="link-about">Sobre, Fontes &amp; Privacidade</button>
-      <a href="./admin.html" class="link-admin">Área do Administrador</a>
+      <div class="guia-footer-links">
+        <button type="button" id="btn-about" class="footer-link">Sobre, Fontes &amp; Privacidade</button>
+        <button type="button" id="btn-privacy" class="footer-link">Privacidade e Dados</button>
+        <button type="button" id="btn-open-comercial" class="footer-link">Empresas e Instituições</button>
+        <a href="./admin.html" class="footer-link footer-link-a">Área do Administrador</a>
+      </div>
     </section>
   </main>
 
@@ -303,6 +295,21 @@
         </div>
       </div>
       <button type="button" id="btn-motoristas-close" class="btn-secondary">Fechar</button>
+    </div>
+  </div>
+
+  <div id="modal-privacy" class="modal hidden">
+    <div class="modal-content">
+      <h2>Privacidade e Dados (Lei n.º 22/11)</h2>
+      <p style="font-size:0.9rem;line-height:1.5;color:#475569;margin-bottom:12px">
+        O FacilitAngola não recolhe nem vende dados pessoais dos utilizadores.
+        Os reportes são anónimos e usados exclusivamente para utilidade pública e estatísticas urbanas agregadas.
+        Não pedimos nome, BI, telefone nem localização GPS da residência.
+      </p>
+      <p style="font-size:0.85rem;line-height:1.45;color:#64748b;margin-bottom:14px">
+        Anúncios e contactos comerciais são publicados apenas com dados que o anunciante escolheu partilhar (ex.: WhatsApp do negócio).
+      </p>
+      <button type="button" id="btn-privacy-close" class="btn-secondary">Fechar</button>
     </div>
   </div>
 
