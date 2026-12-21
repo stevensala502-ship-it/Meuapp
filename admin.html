@@ -91,6 +91,27 @@
     .muted { color: var(--muted); font-size: 0.85rem; }
     #lock-screen { max-width: 400px; margin: 80px auto; }
     .hidden { display: none !important; }
+    .lista-anuncios { display: flex; flex-direction: column; gap: 10px; }
+    .ad-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #FAFAFA;
+    }
+    .ad-row-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .ad-row h4 { font-size: 0.92rem; margin: 0 0 4px; }
+    .ad-meta { font-size: 0.78rem; color: var(--muted); }
+    .ad-badge {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ad-badge.ativo { background: #DCFCE7; color: #166534; }
+    .ad-badge.desativado { background: #F4F4F5; color: #52525B; }
+    .ad-badge.expirado { background: #FEE2E2; color: #991B1B; }
+    .ad-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .ad-actions button { padding: 8px 12px; font-size: 0.8rem; }
+    .ad-actions .btn-danger { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+
   </style>
 </head>
 <body>
@@ -218,6 +239,15 @@
 
         <button type="button" id="btn-publicar-anuncio" style="width:100%;margin-top:8px">Publicar Anúncio</button>
         <p id="ad-feedback" class="muted" style="margin-top:10px"></p>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:20px 0 14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="font-size:0.95rem;margin:0;color:var(--primary)">Anúncios existentes</h3>
+          <button type="button" class="secondary" id="btn-refresh-ads" style="padding:8px 12px">Atualizar lista</button>
+        </div>
+        <div id="lista-anuncios" class="lista-anuncios">
+          <p class="muted">Carregue a lista após entrar no painel.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -323,6 +353,169 @@
       return n;
     }
 
+
+    function estadoAnuncio(row) {
+      var exp = row.expira_em || row.data_expiracao;
+      var expired = false;
+      if (exp) {
+        var t = new Date(exp).getTime();
+        if (!isNaN(t) && t <= Date.now()) expired = true;
+      }
+      if (expired) return { key: 'expirado', label: 'Expirado' };
+      if (row.ativo === false) return { key: 'desativado', label: 'Desativado' };
+      return { key: 'ativo', label: 'Ativo' };
+    }
+
+    function fmtData(iso) {
+      if (!iso) return '—';
+      try {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+        return d.toLocaleDateString('pt-AO');
+      } catch (e) { return String(iso).slice(0, 10); }
+    }
+
+    async function loadAnunciosAdmin() {
+      var box = $('lista-anuncios');
+      if (!box) return;
+      box.innerHTML = '<p class="muted">A carregar anúncios…</p>';
+      var r = ensureSb();
+      if (!r.client) {
+        box.innerHTML = '<p class="err">Sem ligação Supabase</p>';
+        return;
+      }
+      try {
+        var pRes = await r.client.from('parceiros_destaque').select('*').order('created_at', { ascending: false }).limit(50);
+        var bRes = await r.client.from('banners_patrocinados').select('*').order('created_at', { ascending: false }).limit(50);
+        if (pRes.error) throw pRes.error;
+        if (bRes.error) throw bRes.error;
+
+        var items = [];
+        (pRes.data || []).forEach(function (p) {
+          items.push({
+            id: p.id,
+            tipo: 'parceiro',
+            nome: p.nome || p.titulo || p.descricao || p.id,
+            provincia: p.provincia || '—',
+            municipio: p.municipio || '',
+            expira_em: p.expira_em || p.data_expiracao,
+            ativo: p.ativo !== false,
+            raw: p
+          });
+        });
+        (bRes.data || []).forEach(function (b) {
+          items.push({
+            id: b.id,
+            tipo: 'banner',
+            nome: b.titulo || b.nome || b.descricao || b.id,
+            provincia: b.provincia || '—',
+            municipio: '',
+            expira_em: b.expira_em || b.data_expiracao,
+            ativo: b.ativo !== false,
+            raw: b
+          });
+        });
+
+        if (!items.length) {
+          box.innerHTML = '<p class="muted">Ainda sem anúncios cadastrados.</p>';
+          return;
+        }
+
+        box.innerHTML = items.map(function (it) {
+          var st = estadoAnuncio(it);
+          var tipoLabel = it.tipo === 'banner' ? 'Banner' : 'Parceiro';
+          var btnToggleLabel = (st.key === 'ativo') ? 'Desativar' : 'Ativar';
+          var nextAtivo = st.key === 'ativo' ? false : true;
+          // Se expirado, Ativar ainda tenta reativar (admin pode estender depois)
+          return (
+            '<div class="ad-row" data-id="' + it.id + '" data-tipo="' + it.tipo + '">' +
+              '<div class="ad-row-top">' +
+                '<div>' +
+                  '<h4>' + (it.nome || '—') + '</h4>' +
+                  '<div class="ad-meta">' + tipoLabel + ' · ' + (it.provincia || '—') +
+                    (it.municipio ? ' / ' + it.municipio : '') +
+                    ' · Expira: ' + fmtData(it.expira_em) +
+                  '</div>' +
+                '</div>' +
+                '<span class="ad-badge ' + st.key + '">' + st.label + '</span>' +
+              '</div>' +
+              '<div class="ad-actions">' +
+                '<button type="button" class="secondary btn-toggle-ad" data-id="' + it.id +
+                  '" data-tipo="' + it.tipo + '" data-next="' + (nextAtivo ? '1' : '0') + '">' + btnToggleLabel + '</button>' +
+                '<button type="button" class="btn-danger btn-del-ad" data-id="' + it.id +
+                  '" data-tipo="' + it.tipo + '">Apagar</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        box.querySelectorAll('.btn-toggle-ad').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            alternarAnuncio(btn.getAttribute('data-id'), btn.getAttribute('data-tipo'), btn.getAttribute('data-next') === '1');
+          });
+        });
+        box.querySelectorAll('.btn-del-ad').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            apagarAnuncio(btn.getAttribute('data-id'), btn.getAttribute('data-tipo'));
+          });
+        });
+      } catch (err) {
+        var msg = (err && err.message) ? err.message : String(err);
+        box.innerHTML = '<p class="err">Erro: ' + msg + '</p>';
+      }
+    }
+
+    async function alternarAnuncio(id, tipo, nextAtivo) {
+      var r = ensureSb(true);
+      if (!r.client) return alert('Sem ligação Supabase');
+      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
+      try {
+        var res = await r.client.rpc('alternar_status_anuncio_admin', {
+          senha_admin: senha,
+          p_id: id,
+          p_ativo: nextAtivo,
+          p_tipo: tipo
+        });
+        if (res.error) throw res.error;
+        await loadAnunciosAdmin();
+      } catch (err) {
+        // Fallback update direto
+        try {
+          var table = tipo === 'banner' ? 'banners_patrocinados' : 'parceiros_destaque';
+          var up = await r.client.from(table).update({ ativo: nextAtivo }).eq('id', id);
+          if (up.error) throw up.error;
+          await loadAnunciosAdmin();
+        } catch (e2) {
+          alert('Erro ao alternar: ' + ((err && err.message) || e2.message || e2));
+        }
+      }
+    }
+
+    async function apagarAnuncio(id, tipo) {
+      if (!confirm('Apagar este anúncio definitivamente?')) return;
+      var r = ensureSb(true);
+      if (!r.client) return alert('Sem ligação Supabase');
+      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
+      try {
+        var res = await r.client.rpc('apagar_anuncio_admin', {
+          senha_admin: senha,
+          p_id: id,
+          p_tipo: tipo
+        });
+        if (res.error) throw res.error;
+        await loadAnunciosAdmin();
+      } catch (err) {
+        try {
+          var table = tipo === 'banner' ? 'banners_patrocinados' : 'parceiros_destaque';
+          var del = await r.client.from(table).delete().eq('id', id);
+          if (del.error) throw del.error;
+          await loadAnunciosAdmin();
+        } catch (e2) {
+          alert('Erro ao apagar: ' + ((err && err.message) || e2.message || e2));
+        }
+      }
+    }
+
     async function publicarAnuncio() {
       var fb = $('ad-feedback');
       var btn = $('btn-publicar-anuncio');
@@ -372,6 +565,7 @@
 
         fb.style.color = '#16A34A';
         fb.textContent = 'Anúncio publicado com sucesso!';
+        try { loadAnunciosAdmin(); } catch (e) {}
         $('ad-nome').value = '';
         $('ad-desc').value = '';
         $('ad-wa').value = '';
@@ -412,6 +606,7 @@
           }
           fb.style.color = '#16A34A';
           fb.textContent = 'Anúncio publicado com sucesso! (insert direto)';
+          try { loadAnunciosAdmin(); } catch (e) {}
           $('ad-nome').value = '';
           $('ad-desc').value = '';
           $('ad-wa').value = '';
@@ -464,6 +659,7 @@
       sessionStorage.setItem('fa_admin_pass', adminSenha);
       showApp();
       await loadReport();
+      try { loadAnunciosAdmin(); } catch (e) {}
     }
 
     function renderReport(rows) {
@@ -643,6 +839,7 @@
         document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
         btn.classList.add('active');
         $('panel-' + btn.dataset.panel).classList.add('active');
+        if (btn.dataset.panel === 'publicar') { try { loadAnunciosAdmin(); } catch (e) {} }
       });
     });
 
@@ -656,12 +853,15 @@
     $('btn-load-clicks').addEventListener('click', loadClicks);
     var btnPub = $('btn-publicar-anuncio');
     if (btnPub) btnPub.addEventListener('click', publicarAnuncio);
+    var btnRefAds = $('btn-refresh-ads');
+    if (btnRefAds) btnRefAds.addEventListener('click', loadAnunciosAdmin);
 
     fillProvincias();
     if (sessionStorage.getItem('fa_admin_ok') === '1') {
       adminSenha = sessionStorage.getItem('fa_admin_pass') || ADMIN_PASSWORD;
       ensureSb();
       showApp();
+      try { loadAnunciosAdmin(); } catch (e) {}
     }
   </script>
 </body>

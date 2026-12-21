@@ -189,3 +189,59 @@ grant execute on function public.publicar_anuncio_admin(text, text, text, text, 
 alter table public.banners_patrocinados add column if not exists expira_em timestamptz;
 alter table public.banners_patrocinados add column if not exists descricao text;
 alter table public.parceiros_destaque add column if not exists expira_em timestamptz;
+
+
+-- ========== RPC: alternar status anúncio ==========
+create or replace function public.alternar_status_anuncio_admin(
+  senha_admin text,
+  p_id uuid,
+  p_ativo boolean,
+  p_tipo text default 'parceiro'
+)
+returns jsonb
+language plpgsql
+security definer
+as $$
+begin
+  if senha_admin is distinct from '1990Racy1%' then
+    raise exception 'Senha admin inválida';
+  end if;
+
+  if p_tipo = 'banner' then
+    update public.banners_patrocinados set ativo = p_ativo where id = p_id;
+  else
+    update public.parceiros_destaque set ativo = p_ativo where id = p_id;
+  end if;
+
+  return jsonb_build_object('ok', true, 'id', p_id, 'ativo', p_ativo);
+end;
+$$;
+
+grant execute on function public.alternar_status_anuncio_admin(text, uuid, boolean, text) to anon, authenticated;
+
+-- ========== RPC: apagar anúncio ==========
+create or replace function public.apagar_anuncio_admin(
+  senha_admin text,
+  p_id uuid,
+  p_tipo text default 'parceiro'
+)
+returns jsonb
+language plpgsql
+security definer
+as $$
+begin
+  if senha_admin is distinct from '1990Racy1%' then
+    raise exception 'Senha admin inválida';
+  end if;
+
+  if p_tipo = 'banner' then
+    delete from public.banners_patrocinados where id = p_id;
+  else
+    delete from public.parceiros_destaque where id = p_id;
+  end if;
+
+  return jsonb_build_object('ok', true, 'id', p_id, 'apagado', true);
+end;
+$$;
+
+grant execute on function public.apagar_anuncio_admin(text, uuid, text) to anon, authenticated;

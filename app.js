@@ -264,13 +264,26 @@
     }
 
     try {
-      const { data, error } = await sb
+      const agora = new Date().toISOString();
+      let { data, error } = await sb
         .from('banners_patrocinados')
         .select('*')
         .eq('ativo', true)
+        .gt('expira_em', agora)
         .or('provincia.eq.' + provincia + ',provincia.eq.TODAS')
         .order('created_at', { ascending: false })
-        .limit(1);
+        .limit(5);
+      if (error) {
+        const r2 = await sb
+          .from('banners_patrocinados')
+          .select('*')
+          .eq('ativo', true)
+          .or('provincia.eq.' + provincia + ',provincia.eq.TODAS')
+          .order('created_at', { ascending: false })
+          .limit(5);
+        data = r2.data;
+        error = r2.error;
+      }
       if (error) throw error;
       const ativos = (data || []).filter(aindaAtivo);
       if (!ativos.length) {
@@ -404,11 +417,20 @@
   async function carregarDestaques() {
     if (!sb) return [];
     try {
-      const { data, error } = await sb
+      const agora = new Date().toISOString();
+      let q = sb
         .from('parceiros_destaque')
         .select('*')
         .eq('ativo', true)
+        .gt('expira_em', agora)
         .limit(20);
+      let { data, error } = await q;
+      // Se a coluna expira_em ainda não existir / filtro falhar, fallback suave
+      if (error) {
+        const r2 = await sb.from('parceiros_destaque').select('*').eq('ativo', true).limit(20);
+        data = r2.data;
+        error = r2.error;
+      }
       if (error) throw error;
       let list = (data || []).filter((p) => p.categoria !== 'afiliado' && aindaAtivo(p));
 
@@ -459,12 +481,24 @@
     }
 
     try {
-      const { data, error } = await sb
+      const agora = new Date().toISOString();
+      let { data, error } = await sb
         .from('parceiros_destaque')
         .select('*')
         .eq('ativo', true)
+        .gt('expira_em', agora)
         .eq('categoria', 'afiliado')
         .limit(10);
+      if (error) {
+        const r2 = await sb
+          .from('parceiros_destaque')
+          .select('*')
+          .eq('ativo', true)
+          .eq('categoria', 'afiliado')
+          .limit(10);
+        data = r2.data;
+        error = r2.error;
+      }
       if (error) throw error;
       let list = (data || []).filter(aindaAtivo);
       const nomeProv = (GEO[provincia] && GEO[provincia].nome) || provincia;
