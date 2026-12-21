@@ -120,7 +120,8 @@
       <h1>FacilitAngola Admin</h1>
       <p class="sub">Acesso restrito — painel privado</p>
       <label for="admin-pass">Palavra-passe</label>
-      <input type="password" id="admin-pass" placeholder="Senha de administrador" autocomplete="current-password">
+      <input type="password" id="admin-pass" placeholder="Senha da conta admin" autocomplete="current-password">
+      <p class="muted" style="margin-top:6px;font-size:0.78rem">Conta: facilitangola502@gmail.com (só a senha)</p>
       <button type="button" id="btn-unlock">Entrar</button>
       <p id="lock-err" class="err hidden"></p>
     </div>
@@ -316,7 +317,9 @@
     const FALLBACK_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpZXNyZ2hraHJqdWdtdXd6bmVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MjQyOTUsImV4cCI6MjExMzIwMDI5NX0.TRhFHTeo08-MZQn2MplTC9MQjGcX2mAyxlO89Tedh7s';
 
     // Senha local + a mesma enviada ao RPC obter_relatorio_b2b
-    const ADMIN_PASSWORD = '1990Racy1%';
+    // Auth: e-mail fixo + senha digitada no ecrã (Supabase Auth)
+    const ADMIN_EMAIL = 'facilitangola502@gmail.com';
+    const ADMIN_PASSWORD_FALLBACK = '1990Racy1%'; // só para RPCs legadas que ainda pedem senha_admin
 
     let sb = null;
     let adminSenha = '';
@@ -352,21 +355,13 @@
         return { client: null, error: 'API key inválida: use a anon key JWT (começa por eyJ...), não sb_publishable_.' };
       }
       try {
-        // Evita conflito com sessões/auth antigas em localStorage
-        if (forceNew) {
-          try {
-            Object.keys(localStorage).forEach(function (k) {
-              if (k.indexOf('sb-') === 0 || k.indexOf('supabase') !== -1) {
-                localStorage.removeItem(k);
-              }
-            });
-          } catch (e) {}
-        }
+        // forceNew: recria cliente mas MANTÉM sessão Auth (necessária para RLS)
         var client = supabase.createClient(keys.url, keys.key, {
           auth: {
-            persistSession: false,
-            autoRefreshToken: false,
-            detectSessionInUrl: false
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: false,
+            storage: window.localStorage
           }
         });
         return { client: client, error: null, url: keys.url };
@@ -535,7 +530,7 @@
     async function alternarAnuncio(id, tipo, nextAtivo) {
       var r = ensureSb(true);
       if (!r.client) return alert('Sem ligação Supabase');
-      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
+      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD_FALLBACK;
       try {
         var res = await r.client.rpc('alternar_status_anuncio_admin', {
           senha_admin: senha,
@@ -562,7 +557,7 @@
       if (!confirm('Apagar este anúncio definitivamente?')) return;
       var r = ensureSb(true);
       if (!r.client) return alert('Sem ligação Supabase');
-      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
+      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD_FALLBACK;
       try {
         var res = await r.client.rpc('apagar_anuncio_admin', {
           senha_admin: senha,
@@ -736,7 +731,7 @@
         return;
       }
 
-      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
+      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD_FALLBACK;
       btn.disabled = true;
       fb.style.color = 'var(--muted)';
       fb.textContent = 'A publicar…';
@@ -872,7 +867,11 @@
       $('admin-app').classList.remove('hidden');
     }
 
-    function logout() {
+    async function logout() {
+      try {
+        var r = ensureSb();
+        if (r.client) await r.client.auth.signOut();
+      } catch (e) {}
       sessionStorage.removeItem('fa_admin_ok');
       sessionStorage.removeItem('fa_admin_pass');
       location.reload();
@@ -889,13 +888,6 @@
         return;
       }
 
-      // Validação local rápida (mesma senha gravada no Supabase)
-      if (adminSenha !== ADMIN_PASSWORD) {
-        $('lock-err').textContent = 'Senha incorreta.';
-        $('lock-err').classList.remove('hidden');
-        return;
-      }
-
       var r = ensureSb(true);
       if (!r.client) {
         $('lock-err').textContent = 'Sem ligação Supabase: ' + (r.error || 'verifique config.js');
@@ -903,11 +895,45 @@
         return;
       }
 
-      sessionStorage.setItem('fa_admin_ok', '1');
-      sessionStorage.setItem('fa_admin_pass', adminSenha);
-      showApp();
-      await loadReport();
-      try { loadAnunciosAdmin(); } catch (e) {}
+      try {
+        $('btn-unlock').disabled = true;
+        $('lock-err').classList.remove('hidden');
+        $('lock-err').style.color = 'var(--muted)';
+        $('lock-err').textContent = 'A autenticar…';
+
+        var authRes = await r.client.auth.signInWithPassword({
+          email: ADMIN_EMAIL,
+          password: adminSenha
+        });
+
+        if (authRes.error) {
+          $('lock-err').style.color = 'var(--primary)';
+          $('lock-err').textContent = 'Senha incorreta ou conta inválida: ' + (authRes.error.message || authRes.error);
+          $('btn-unlock').disabled = false;
+          return;
+        }
+
+        var session = authRes.data && authRes.data.session;
+        if (!session) {
+          $('lock-err').style.color = 'var(--primary)';
+          $('lock-err').textContent = 'Autenticação sem sessão. Tente novamente.';
+          $('btn-unlock').disabled = false;
+          return;
+        }
+
+        sessionStorage.setItem('fa_admin_ok', '1');
+        // Mantém senha só para RPCs legadas que ainda exigem senha_admin
+        sessionStorage.setItem('fa_admin_pass', adminSenha);
+        $('lock-err').classList.add('hidden');
+        $('btn-unlock').disabled = false;
+        showApp();
+        await loadReport();
+        try { loadAnunciosAdmin(); } catch (e) {}
+      } catch (err) {
+        $('lock-err').style.color = 'var(--primary)';
+        $('lock-err').textContent = 'Erro de autenticação: ' + ((err && err.message) || err);
+        $('btn-unlock').disabled = false;
+      }
     }
 
     function renderReport(rows) {
@@ -945,7 +971,7 @@
         console.warn('getSession falhou', e);
       }
 
-      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD;
+      var senha = sessionStorage.getItem('fa_admin_pass') || adminSenha || ADMIN_PASSWORD_FALLBACK;
 
       try {
         var res = await r.client.rpc('obter_relatorio_b2b', { senha_admin: senha });
@@ -1110,12 +1136,27 @@
     if (btnRefAds) btnRefAds.addEventListener('click', loadAnunciosAdmin);
 
     fillProvincias();
-    if (sessionStorage.getItem('fa_admin_ok') === '1') {
-      adminSenha = sessionStorage.getItem('fa_admin_pass') || ADMIN_PASSWORD;
-      ensureSb();
-      showApp();
-      try { loadAnunciosAdmin(); } catch (e) {}
-    }
+
+    (async function restoreSession() {
+      var r = ensureSb(true);
+      if (!r.client) return;
+      try {
+        var sess = await r.client.auth.getSession();
+        var session = sess && sess.data && sess.data.session;
+        if (session) {
+          adminSenha = sessionStorage.getItem('fa_admin_pass') || ADMIN_PASSWORD_FALLBACK_FALLBACK;
+          sessionStorage.setItem('fa_admin_ok', '1');
+          showApp();
+          try { await loadReport(); } catch (e) {}
+          try { loadAnunciosAdmin(); } catch (e) {}
+          return;
+        }
+      } catch (e) {
+        console.warn('restoreSession', e);
+      }
+      // Sem sessão Auth válida — pedir senha de novo
+      sessionStorage.removeItem('fa_admin_ok');
+    })();
   </script>
 </body>
 </html>
