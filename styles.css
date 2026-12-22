@@ -63,9 +63,9 @@ body {
 .brand .logo-img,
 header img.logo-img,
 .logo {
-  height: 56px;
+  height: 110px;
   width: auto;
-  max-width: 280px;
+  max-width: 85%;
   object-fit: contain;
   display: block;
   margin: 0 auto;
@@ -1052,7 +1052,7 @@ header.top-bar {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 12px 14px 10px !important;
+  padding: 6px 12px 8px !important;
   gap: 10px !important;
   min-height: auto !important;
 }
@@ -1079,9 +1079,9 @@ header.top-bar .selectors select {
 
 header.top-bar .logo-img,
 header.top-bar .brand .logo-img {
-  height: 56px !important;
+  height: 110px !important;
   width: auto !important;
-  max-width: 280px !important;
+  max-width: 85% !important;
   object-fit: contain !important;
   margin: 0 auto !important;
 }

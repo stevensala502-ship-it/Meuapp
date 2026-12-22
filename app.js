@@ -597,11 +597,35 @@
 
 
   // ========== MOTORISTAS ==========
+  /** App de passageiro Rida (Rida LLC) — não Driver */
+  function linkRidaPassageiro() {
+    const ua = (navigator.userAgent || navigator.vendor || '').toLowerCase();
+    const isIOS = /iphone|ipad|ipod/.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      // App Store Angola — Taxi Rida (passageiro), Rida LLC
+      return 'https://apps.apple.com/ao/app/taxi-rida/id6761409920';
+    }
+    // Google Play — Rida Taxi & Moto Rides (passageiro)
+    return 'https://play.google.com/store/apps/details?id=com.ridataxi.rider';
+  }
+
+  function aplicarLinkRida() {
+    const a = document.getElementById('btn-rida-app');
+    if (a) {
+      a.href = linkRidaPassageiro();
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+  }
+
+
   async function abrirModalMotoristas() {
     const m = document.getElementById('modal-motoristas');
     const lista = document.getElementById('lista-motoristas');
     const sub = document.getElementById('motoristas-sub');
     if (!m || !lista) return;
+    aplicarLinkRida();
     const nomeP = nomeProvincia(provincia);
     const mun = municipio || 'todos os municípios';
     if (sub) sub.textContent = nomeP + (municipio ? ' · ' + municipio : '');
@@ -1218,6 +1242,7 @@
 
   async function init() {
     limparAlertasDemoLocais();
+    aplicarLinkRida();
     preencherProvincias();
     preencherMunicipios();
     bindEvents();
