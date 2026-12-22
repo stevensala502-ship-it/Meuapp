@@ -611,19 +611,24 @@
   }
 
   function aplicarTema(t) {
-    var theme = t === 'dark' ? 'dark' : 'light';
+    var theme = (t === 'dark') ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     try { localStorage.setItem('fa_theme', theme); } catch (e) {}
     var btn = document.getElementById('btn-theme-toggle');
     if (btn) {
       btn.textContent = theme === 'dark' ? '☀️' : '🌙';
       btn.setAttribute('aria-label', theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro');
+      btn.setAttribute('title', theme === 'dark' ? 'Modo claro' : 'Modo escuro');
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f172a' : '#dc2626');
   }
 
-  function alternarTema() {
+  function alternarTema(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     aplicarTema(temaAtual() === 'dark' ? 'light' : 'dark');
   }
 
@@ -1273,6 +1278,15 @@
 
   async function init() {
     limparAlertasDemoLocais();
+    aplicarTema(temaAtual());
+    var themeBtn = document.getElementById('btn-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', alternarTema);
+      themeBtn.addEventListener('touchend', function (e) {
+        e.preventDefault();
+        alternarTema(e);
+      }, { passive: false });
+    }
     aplicarLinkRida();
     preencherProvincias();
     preencherMunicipios();
