@@ -1395,3 +1395,47 @@ html[data-theme="dark"] .modal-content h3,
 html[data-theme="dark"] .empty strong {
   color: #f8fafc !important;
 }
+
+
+/* ========== Carrossel Destaques ========== */
+.destaque-carousel-wrap {
+  margin-bottom: 14px;
+}
+.destaque-carousel {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.destaque-carousel::-webkit-scrollbar { display: none; }
+.destaque-carousel .destaque-card {
+  flex: 0 0 min(86%, 320px);
+  max-width: 320px;
+  scroll-snap-align: start;
+  margin: 0;
+}
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: #d4d4d8;
+  cursor: pointer;
+}
+.carousel-dot.active {
+  background: #dc2626;
+  width: 18px;
+}
+html[data-theme="dark"] .carousel-dot { background: #475569; }
+html[data-theme="dark"] .carousel-dot.active { background: #f87171; }

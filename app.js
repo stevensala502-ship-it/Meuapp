@@ -936,11 +936,36 @@
       });
     });
     container.querySelectorAll('.btn-flag').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (confirm('Denunciar este reporte como informação falsa?')) {
-          btn.textContent = '✓';
-          btn.disabled = true;
+      btn.addEventListener('click', async () => {
+        if (!confirm('Denunciar este reporte como informação falsa?')) return;
+        btn.disabled = true;
+        try {
+          if (sb && btn.dataset.id) {
+            // Tenta marcar no Supabase (colunas opcionais)
+            let ok = false;
+            try {
+              const u1 = await sb.from('reportes_angola').update({ denunciado: true }).eq('id', btn.dataset.id);
+              if (!u1.error) ok = true;
+            } catch (e1) {}
+            if (!ok) {
+              try {
+                const u2 = await sb.from('reportes_angola').update({ marcado_falso: true }).eq('id', btn.dataset.id);
+                if (!u2.error) ok = true;
+              } catch (e2) {}
+            }
+            if (!ok) {
+              try {
+                // incrementa votos_falso se a coluna existir (rpc ou read+write simplificado)
+                const cur = await sb.from('reportes_angola').select('votos_falso').eq('id', btn.dataset.id).maybeSingle();
+                const n = ((cur.data && cur.data.votos_falso) || 0) + 1;
+                await sb.from('reportes_angola').update({ votos_falso: n }).eq('id', btn.dataset.id);
+              } catch (e3) {}
+            }
+          }
+        } catch (err) {
+          console.warn('denúncia', err);
         }
+        btn.textContent = '✓';
       });
     });
     container.querySelectorAll('.btn-destaque').forEach((a) => {
@@ -957,20 +982,106 @@
     renderRadar();
   }
 
+  let destaqueCarouselTimer = null;
+  let destaqueCarouselPaused = false;
+
+  function stopDestaqueCarousel() {
+    if (destaqueCarouselTimer) {
+      clearInterval(destaqueCarouselTimer);
+      destaqueCarouselTimer = null;
+    }
+  }
+
+  function startDestaqueCarousel(track, dots) {
+    stopDestaqueCarousel();
+    if (!track || !dots || dots.length < 2) return;
+    let idx = 0;
+    const cards = track.querySelectorAll('.destaque-card');
+    if (cards.length < 2) return;
+
+    function goTo(i) {
+      idx = ((i % cards.length) + cards.length) % cards.length;
+      const card = cards[idx];
+      if (card) {
+        track.scrollTo({ left: card.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+      }
+      dots.forEach(function (d, di) {
+        d.classList.toggle('active', di === idx);
+      });
+    }
+
+    destaqueCarouselTimer = setInterval(function () {
+      if (destaqueCarouselPaused) return;
+      goTo(idx + 1);
+    }, 5000);
+
+    track.addEventListener('touchstart', function () { destaqueCarouselPaused = true; }, { passive: true });
+    track.addEventListener('mousedown', function () { destaqueCarouselPaused = true; });
+    track.addEventListener('touchend', function () {
+      setTimeout(function () { destaqueCarouselPaused = false; }, 4000);
+    }, { passive: true });
+    track.addEventListener('mouseup', function () {
+      setTimeout(function () { destaqueCarouselPaused = false; }, 4000);
+    });
+    track.addEventListener('scroll', function () {
+      // atualizar dot ativo conforme scroll
+      var nearest = 0;
+      var best = Infinity;
+      cards.forEach(function (c, i) {
+        var dist = Math.abs(c.offsetLeft - track.scrollLeft - track.offsetLeft);
+        if (dist < best) { best = dist; nearest = i; }
+      });
+      idx = nearest;
+      dots.forEach(function (d, di) {
+        d.classList.toggle('active', di === nearest);
+      });
+    }, { passive: true });
+
+    dots.forEach(function (dot, di) {
+      dot.addEventListener('click', function () {
+        destaqueCarouselPaused = true;
+        goTo(di);
+        setTimeout(function () { destaqueCarouselPaused = false; }, 4000);
+      });
+    });
+  }
+
   async function renderInicio() {
     const lista = filtrarLista(reportes);
     const el = $('#feed-inicio');
+    if (!el) return;
     const destaques = await carregarDestaques();
     await carregarAfiliado();
 
-    let html = destaques.map(htmlDestaque).join('');
-    if (!lista.length && !destaques.length) {
+    stopDestaqueCarousel();
+    let html = '';
+    if (destaques && destaques.length) {
+      html += '<div class="destaque-carousel-wrap">';
+      html += '<div class="destaque-carousel" id="destaque-carousel">';
+      html += destaques.map(htmlDestaque).join('');
+      html += '</div>';
+      if (destaques.length > 1) {
+        html += '<div class="carousel-dots" id="carousel-dots">';
+        for (var i = 0; i < destaques.length; i++) {
+          html += '<button type="button" class="carousel-dot' + (i === 0 ? ' active' : '') +
+            '" data-i="' + i + '" aria-label="Anúncio ' + (i + 1) + '"></button>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+
+    if (!lista.length && !(destaques && destaques.length)) {
       el.innerHTML = html + '<div class="empty"><strong>Ainda não existem reportes nesta localização.</strong></div>';
       return;
     }
     html += lista.map(htmlReporte).join('');
     el.innerHTML = html;
     bindReportActions(el);
+
+    var track = document.getElementById('destaque-carousel');
+    var dots = track ? Array.prototype.slice.call(document.querySelectorAll('#carousel-dots .carousel-dot')) : [];
+    if (track && dots.length) startDestaqueCarousel(track, dots);
   }
 
   function renderRadar() {

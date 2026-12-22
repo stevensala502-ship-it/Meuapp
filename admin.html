@@ -134,6 +134,7 @@
         <button type="button" class="tab-btn" data-panel="metricas">Métricas de Cliques</button>
         <button type="button" class="tab-btn" data-panel="publicar">Publicar Anúncio</button>
         <button type="button" class="tab-btn" data-panel="motoristas">Motoristas</button>
+        <button type="button" class="tab-btn" data-panel="moderacao">Moderação</button>
         <button type="button" class="secondary" id="btn-logout">Sair</button>
       </div>
 
@@ -304,6 +305,20 @@
           <button type="button" class="secondary" id="btn-refresh-mot" style="padding:8px 12px">Atualizar</button>
         </div>
         <div id="lista-motoristas-admin" class="lista-anuncios"><p class="muted">—</p></div>
+      </div>
+
+      <div id="panel-moderacao" class="panel card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <h3 style="margin:0;font-size:1rem;color:var(--primary)">Moderação de Reportes</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="secondary" id="btn-refresh-reportes">Atualizar</button>
+            <button type="button" class="btn-danger" id="btn-apagar-falsos">Apagar Todos os Reportes Falsos</button>
+          </div>
+        </div>
+        <p class="muted" style="margin-bottom:12px;font-size:0.85rem">
+          Lista os reportes de <code>reportes_angola</code>. Use Apagar para remover informação falsa da app.
+        </p>
+        <div id="lista-reportes-admin" class="lista-anuncios"><p class="muted">—</p></div>
       </div>
     </div>
   </div>
@@ -876,6 +891,102 @@
       location.reload();
     }
 
+    
+    async function loadReportesAdmin() {
+      var box = $('lista-reportes-admin');
+      if (!box) return;
+      box.innerHTML = '<p class="muted">A carregar reportes…</p>';
+      var r = ensureSb(true);
+      if (!r.client) { box.innerHTML = '<p class="err">Sem Supabase</p>'; return; }
+      try {
+        var res = await r.client
+          .from('reportes_angola')
+          .select('id, provincia, municipio, municipio_bairro, categoria, subtipo_banco, status_detalhe, confirmacoes, created_at, denunciado, votos_falso, marcado_falso')
+          .order('created_at', { ascending: false })
+          .limit(100);
+        // Se colunas opcionais não existirem, tentar select simples
+        if (res.error) {
+          res = await r.client
+            .from('reportes_angola')
+            .select('id, provincia, municipio, municipio_bairro, categoria, subtipo_banco, status_detalhe, confirmacoes, created_at')
+            .order('created_at', { ascending: false })
+            .limit(100);
+        }
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        if (!rows.length) {
+          box.innerHTML = '<p class="muted">Sem reportes na base de dados.</p>';
+          return;
+        }
+        box.innerHTML = rows.map(function (d) {
+          var loc = [d.municipio, d.municipio_bairro].filter(Boolean).join(' · ') || '—';
+          var votos = (d.votos_falso != null) ? d.votos_falso : (d.denunciado ? 1 : 0);
+          var falso = d.marcado_falso || d.denunciado || (votos >= 1);
+          var badge = falso
+            ? '<span class="ad-badge desativado">Suspeito / Falso</span>'
+            : '<span class="ad-badge ativo">Ativo</span>';
+          var txt = (d.status_detalhe || '') + (d.subtipo_banco ? ' · ' + d.subtipo_banco : '');
+          var when = d.created_at ? new Date(d.created_at).toLocaleString('pt-PT') : '';
+          return '<div class="ad-row" data-id="' + d.id + '">' +
+            '<div class="ad-row-top"><div><h4>' + (d.categoria || 'reporte') + ' · ' + (d.provincia || '') + '</h4>' +
+            '<div class="ad-meta">' + loc + (when ? ' · ' + when : '') +
+            ' · Confirmações: ' + (d.confirmacoes || 0) +
+            ' · Votos falso: ' + votos + '</div>' +
+            '<p style="margin:6px 0 0;font-size:0.85rem;color:var(--muted)">' + (txt || '—') + '</p>' +
+            '</div>' + badge + '</div>' +
+            '<div class="ad-actions">' +
+            '<button type="button" class="btn-danger btn-del-reporte" data-id="' + d.id + '">Apagar Reporte</button>' +
+            '</div></div>';
+        }).join('');
+        box.querySelectorAll('.btn-del-reporte').forEach(function (btn) {
+          btn.addEventListener('click', function () { apagarReporteAdmin(btn.dataset.id); });
+        });
+      } catch (err) {
+        box.innerHTML = '<p class="err">Erro: ' + ((err && err.message) || err) + '</p>';
+      }
+    }
+
+    async function apagarReporteAdmin(id) {
+      if (!id) return;
+      if (!confirm('Apagar este reporte permanentemente?')) return;
+      var r = ensureSb(true);
+      if (!r.client) return alert('Sem Supabase');
+      try {
+        var del = await r.client.from('reportes_angola').delete().eq('id', id);
+        if (del.error) throw del.error;
+        await loadReportesAdmin();
+      } catch (err) {
+        alert('Erro ao apagar: ' + ((err && err.message) || err));
+      }
+    }
+
+    async function apagarReportesFalsos() {
+      if (!confirm('Apagar TODOS os reportes marcados como falsos/denunciados?')) return;
+      var r = ensureSb(true);
+      if (!r.client) return alert('Sem Supabase');
+      try {
+        // Tentar colunas comuns de denúncia
+        var attempts = [
+          { marcado_falso: true },
+          { denunciado: true }
+        ];
+        var deleted = 0;
+        for (var i = 0; i < attempts.length; i++) {
+          var res = await r.client.from('reportes_angola').delete().match(attempts[i]);
+          if (!res.error) deleted++;
+        }
+        // Fallback: apagar com votos_falso >= 1 se a coluna existir
+        try {
+          var res2 = await r.client.from('reportes_angola').delete().gte('votos_falso', 1);
+          if (!res2.error) deleted++;
+        } catch (e2) {}
+        alert(deleted ? 'Reportes falsos removidos (conforme colunas disponíveis).' : 'Nenhum registo correspondente ou colunas de denúncia ainda não existem na tabela.');
+        await loadReportesAdmin();
+      } catch (err) {
+        alert('Erro: ' + ((err && err.message) || err));
+      }
+    }
+
     async function unlock() {
       adminSenha = ($('admin-pass').value || '').trim();
       $('lock-err').classList.add('hidden');
@@ -1112,6 +1223,15 @@
         document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
         btn.classList.add('active');
         $('panel-' + btn.dataset.panel).classList.add('active');
+        if (btn.dataset.panel === 'moderacao') {
+          try { loadReportesAdmin(); } catch (e) {}
+        }
+        if (btn.dataset.panel === 'motoristas') {
+          try { loadMotoristasAdmin(); } catch (e) {}
+        }
+        if (btn.dataset.panel === 'publicar') {
+          try { loadAnunciosAdmin(); } catch (e) {}
+        }
         if (btn.dataset.panel === 'publicar') { try { loadAnunciosAdmin(); } catch (e) {} }
         if (btn.dataset.panel === 'motoristas') { try { loadMotoristasAdmin(); } catch (e) {} }
       });
@@ -1133,6 +1253,10 @@
     if (btnMotRef) btnMotRef.addEventListener('click', loadMotoristasAdmin);
     var btnRefAds = $('btn-refresh-ads');
     if (btnRefAds) btnRefAds.addEventListener('click', loadAnunciosAdmin);
+    var btnRefRep = $('btn-refresh-reportes');
+    if (btnRefRep) btnRefRep.addEventListener('click', loadReportesAdmin);
+    var btnDelFalsos = $('btn-apagar-falsos');
+    if (btnDelFalsos) btnDelFalsos.addEventListener('click', apagarReportesFalsos);
 
     fillProvincias();
 
