@@ -596,6 +596,37 @@
   }
 
 
+
+  // ========== TEMA CLARO / ESCURO ==========
+  function temaAtual() {
+    try {
+      var t = localStorage.getItem('fa_theme');
+      if (t === 'dark' || t === 'light') return t;
+    } catch (e) {}
+    try {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (e2) {
+      return 'light';
+    }
+  }
+
+  function aplicarTema(t) {
+    var theme = t === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('fa_theme', theme); } catch (e) {}
+    var btn = document.getElementById('btn-theme-toggle');
+    if (btn) {
+      btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      btn.setAttribute('aria-label', theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro');
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f172a' : '#dc2626');
+  }
+
+  function alternarTema() {
+    aplicarTema(temaAtual() === 'dark' ? 'light' : 'dark');
+  }
+
   // ========== MOTORISTAS ==========
   /** App de passageiro Rida (Rida LLC) — não Driver */
   function linkRidaPassageiro() {

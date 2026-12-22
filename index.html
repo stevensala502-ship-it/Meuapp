@@ -17,13 +17,26 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="icon-512.png" sizes="512x512">
   <link rel="apple-touch-icon" href="icon.png">
   <title>FacilitAngola</title>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('fa_theme');
+        if (!t) {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <header class="top-bar">
+    <button type="button" id="btn-theme-toggle" class="theme-toggle" aria-label="Alternar modo claro ou escuro" title="Modo claro / escuro">🌙</button>
     <div class="brand">
       <img src="logo.png" alt="FacilitAngola" class="logo-img">
     </div>

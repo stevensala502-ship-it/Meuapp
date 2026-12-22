@@ -1086,3 +1086,111 @@ header.top-bar .brand .logo-img {
   margin: 0 auto !important;
 }
 header.top-bar .brand-title { display: none !important; }
+
+/* ========== Theme toggle ========== */
+.theme-toggle {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 120;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  padding: 0;
+}
+.theme-toggle:active { transform: scale(0.96); }
+header.top-bar { position: sticky; }
+
+/* ========== Dark mode ========== */
+html[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f1f5f9;
+  --text-sec: #94a3b8;
+  --border: #334155;
+  --muted: #94a3b8;
+  --shadow: 0 1px 3px rgba(0,0,0,0.35);
+  color-scheme: dark;
+}
+html[data-theme="dark"] body {
+  background: var(--bg);
+  color: var(--text);
+}
+html[data-theme="dark"] .top-bar,
+html[data-theme="dark"] .bottom-nav,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .guia-card,
+html[data-theme="dark"] .report,
+html[data-theme="dark"] .destaque-card,
+html[data-theme="dark"] .resumo-card,
+html[data-theme="dark"] .search-wrap input,
+html[data-theme="dark"] #search,
+html[data-theme="dark"] .selectors select,
+html[data-theme="dark"] .modal-input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-theme="dark"] .bottom-nav {
+  background: #1e293b;
+  border-top-color: #334155;
+}
+html[data-theme="dark"] .bottom-nav button {
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .bottom-nav button.active {
+  color: #f87171;
+}
+html[data-theme="dark"] .empty {
+  color: var(--text-sec);
+}
+html[data-theme="dark"] .feature-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+html[data-theme="dark"] .guia-card {
+  background: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+html[data-theme="dark"] .modal {
+  background: rgba(2, 6, 23, 0.72);
+}
+html[data-theme="dark"] .modal-content {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .chip {
+  background: #334155;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+html[data-theme="dark"] .chip.selected {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
+html[data-theme="dark"] .footer-link,
+html[data-theme="dark"] .footer-link-a {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .banner-ad,
+html[data-theme="dark"] .ad-default {
+  border-color: #334155;
+}
+html[data-theme="dark"] .brand-title {
+  color: #f87171;
+}
