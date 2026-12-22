@@ -172,7 +172,7 @@ main {
 .feature-title {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #18181B;
+  color: var(--text);
   margin-top: 2px;
 }
 .feature-sub { font-size: 0.72rem; font-weight: 600; }
@@ -183,9 +183,9 @@ main {
 
 /* Legacy color classes (neutral white cards) */
 .card-atm, .card-farm, .card-util, .card-docs {
-  background: #FFFFFF;
-  border-color: #D4D4D8;
-  color: #18181B;
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
 }
 
 /* Section heads */
@@ -1058,9 +1058,11 @@ header.top-bar {
 }
 header.top-bar .brand {
   display: flex !important;
-  flex-direction: column !important;
+  flex-direction: row !important;
   align-items: center !important;
+  justify-content: center !important;
   width: 100% !important;
+  position: relative !important;
 }
 
 header.top-bar .selectors {
@@ -1211,4 +1213,89 @@ html[data-theme="dark"] .ad-default {
 }
 html[data-theme="dark"] .brand-title {
   color: #f87171;
+}
+
+
+/* ========== Dark mode — títulos legíveis (forçado) ========== */
+html[data-theme="dark"] .feature-title,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .feature-card .feature-title,
+html[data-theme="dark"] .card-atm,
+html[data-theme="dark"] .card-farm,
+html[data-theme="dark"] .card-util,
+html[data-theme="dark"] .card-docs,
+html[data-theme="dark"] .section-head h2,
+html[data-theme="dark"] .section-head,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] .guia-card h3,
+html[data-theme="dark"] .guia-cat-title,
+html[data-theme="dark"] .report .title,
+html[data-theme="dark"] .report strong,
+html[data-theme="dark"] .report .type-label,
+html[data-theme="dark"] .destaque-card,
+html[data-theme="dark"] .destaque-card h3,
+html[data-theme="dark"] .destaque-card .nome,
+html[data-theme="dark"] .resumo-card h3,
+html[data-theme="dark"] .resumo-card .num,
+html[data-theme="dark"] .modal-content h2,
+html[data-theme="dark"] .modal-content h3,
+html[data-theme="dark"] .empty strong,
+html[data-theme="dark"] .ad-default,
+html[data-theme="dark"] .banner-ad {
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .feature-sub {
+  /* mantém cor de categoria mas com brilho */
+  filter: brightness(1.25);
+}
+html[data-theme="dark"] .card-atm,
+html[data-theme="dark"] .card-farm,
+html[data-theme="dark"] .card-util,
+html[data-theme="dark"] .card-docs {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+html[data-theme="dark"] .guia-list li,
+html[data-theme="dark"] .report p,
+html[data-theme="dark"] .report .meta,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .feature-card .feature-sub {
+  color: #cbd5e1 !important;
+}
+
+/* Botão tema alinhado ao centro vertical do logótipo */
+header.top-bar {
+  position: sticky !important;
+}
+header.top-bar .brand {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 110px;
+  padding: 0 48px; /* espaço para o botão sem empurrar o logo */
+  box-sizing: border-box;
+}
+header.top-bar .brand .logo-img {
+  margin: 0 auto !important;
+}
+header.top-bar .theme-toggle,
+#btn-theme-toggle {
+  position: absolute !important;
+  right: 8px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 50 !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+/* Mesmo logótipo nos dois modos — sem filtros que o troquem */
+html[data-theme="dark"] header.top-bar .logo-img,
+html[data-theme="light"] header.top-bar .logo-img,
+header.top-bar .logo-img {
+  filter: none !important;
+  opacity: 1 !important;
 }
