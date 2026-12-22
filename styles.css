@@ -45,41 +45,84 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 14px 10px;
-  gap: 10px;
+  padding: 10px 12px;
+  gap: 8px;
   box-shadow: var(--shadow);
 }
 
 .brand {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   width: 100%;
-  gap: 2px;
+  position: relative;
+  min-height: 44px;
+  padding: 0 48px;
+  box-sizing: border-box;
 }
 
-.brand .logo-img,
-header img.logo-img,
-.logo {
-  height: 110px;
-  width: auto;
-  max-width: 85%;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto;
+/* Wordmark FacilitAngola */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  user-select: none;
 }
-
-.brand-title {
-  font-size: 1.4rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #DC2626;
-  text-align: center;
+.brand-f {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #dc2626;
+  color: #ffffff;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-weight: 800;
+  margin-right: 3px;
   line-height: 1.1;
-  text-transform: uppercase;
+  box-shadow: 0 1px 2px rgba(220, 38, 38, 0.25);
 }
+.brand-acilit {
+  color: #0f172a;
+  font-weight: 800;
+}
+.brand-a {
+  display: inline-block;
+  font-weight: 900;
+  font-size: 1.15em;
+  line-height: 1;
+  margin: 0 1px;
+  /* Bandeira de Angola: vermelho em cima, preto em baixo + brilho dourado */
+  background: linear-gradient(to bottom, #dc2626 0 50%, #000000 50% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 0.6px #facc15) drop-shadow(0 0 1.2px #facc15);
+}
+.brand-ngola {
+  color: #eab308;
+  font-weight: 800;
+}
+html[data-theme="dark"] .brand-acilit {
+  color: #ffffff;
+}
+html[data-theme="dark"] .brand-ngola {
+  color: #facc15;
+}
+html[data-theme="dark"] .brand-a {
+  filter: drop-shadow(0 0 0.8px #facc15) drop-shadow(0 0 1.5px #facc15);
+}
+
+/* esconde img legada se existir */
+.brand .logo-img { display: none !important; }
+
 
 .selectors {
   display: flex;
@@ -1079,14 +1122,7 @@ header.top-bar .selectors select {
   padding: 8px 10px !important;
 }
 
-header.top-bar .logo-img,
-header.top-bar .brand .logo-img {
-  height: 110px !important;
-  width: auto !important;
-  max-width: 85% !important;
-  object-fit: contain !important;
-  margin: 0 auto !important;
-}
+header.top-bar .logo-img { display: none !important; }
 header.top-bar .brand-title { display: none !important; }
 
 /* ========== Theme toggle (lado do logo, sem empurrar o topo) ========== */
@@ -1298,4 +1334,64 @@ html[data-theme="light"] header.top-bar .logo-img,
 header.top-bar .logo-img {
   filter: none !important;
   opacity: 1 !important;
+}
+
+
+/* ========== Header v30 — wordmark + compacto ========== */
+header.top-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
+  min-height: auto !important;
+}
+header.top-bar .brand {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 0 48px !important;
+  position: relative !important;
+}
+header.top-bar .brand .logo-img {
+  display: none !important;
+}
+header.top-bar .theme-toggle,
+#btn-theme-toggle {
+  position: absolute !important;
+  right: 4px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 50 !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+header.top-bar .selectors {
+  margin-top: 0 !important;
+}
+
+/* Dark mode — textos claros forçados (cartões e títulos) */
+html[data-theme="dark"] .feature-title,
+html[data-theme="dark"] .feature-card .feature-title,
+html[data-theme="dark"] .card-atm .feature-title,
+html[data-theme="dark"] .card-farm .feature-title,
+html[data-theme="dark"] .card-util .feature-title,
+html[data-theme="dark"] .card-docs .feature-title,
+html[data-theme="dark"] .section-head h2,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] .guia-card h3,
+html[data-theme="dark"] .guia-cat-title,
+html[data-theme="dark"] .report .title,
+html[data-theme="dark"] .report strong,
+html[data-theme="dark"] .destaque-card h3,
+html[data-theme="dark"] .resumo-card h3,
+html[data-theme="dark"] .resumo-card .num,
+html[data-theme="dark"] .modal-content h2,
+html[data-theme="dark"] .modal-content h3,
+html[data-theme="dark"] .empty strong {
+  color: #f8fafc !important;
 }
