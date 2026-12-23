@@ -178,11 +178,10 @@
     return String(raw || '').replace(/\D/g, '');
   }
 
-  /** Sempre devolve https://wa.me/<digitos> (com barra) ou null */
+  /** Sempre devolve https://wa.me/<digitos> (com barra) ou null — sem 244 duplicado */
   function buildWhatsAppLink(raw, texto) {
     if (!raw) return null;
     let s = String(raw).trim().replace(/\s+/g, '');
-    // Remover pontuação residual no fim (ex: wa.me.)
     s = s.replace(/\.+$/, '');
     let num = '';
     if (/^https?:\/\//i.test(s) || /^wa\.me\//i.test(s)) {
@@ -190,10 +189,11 @@
         const normalized = /^wa\.me\//i.test(s) ? ('https://' + s) : s;
         const u = new URL(normalized);
         const host = (u.hostname || '').replace(/\.$/, '');
-        if (host === 'wa.me' || host.includes('whatsapp')) {
+        if (host === 'wa.me' || host.indexOf('whatsapp') !== -1) {
           num = (u.pathname || '').replace(/\D/g, '');
         } else {
-          return s; // outro link http
+          // link http normal (não WhatsApp)
+          return s;
         }
       } catch (_) {
         num = digitosTelefone(s);
@@ -202,9 +202,35 @@
       num = digitosTelefone(s);
     }
     if (!num) return null;
-    if (num.length === 9) num = '244' + num;
-    if (num.length < 10 || num.length > 15) return null;
-    // Formato obrigatório: https://wa.me/ + dígitos
+
+    // Remover prefixos 244 repetidos (ex: 2442449…)
+    while (num.indexOf('244244') === 0) {
+      num = num.slice(3);
+    }
+    // Se começa com 244 e tem mais de 12 dígitos, manter só 244 + últimos 9
+    if (num.indexOf('244') === 0 && num.length > 12) {
+      num = '244' + num.slice(-9);
+    }
+    // 9 dígitos locais angolanos
+    if (num.length === 9) {
+      num = '244' + num;
+    }
+    // Já com indicativo correto 244 + 9
+    if (num.length === 12 && num.indexOf('244') === 0) {
+      // ok
+    } else if (num.length === 12 && num.charAt(0) === '0') {
+      num = '244' + num.slice(-9);
+    }
+
+    // Resultado final: preferir sempre 244 + 9 dígitos nacionais
+    if (num.length >= 12 && num.indexOf('244') === 0) {
+      num = '244' + num.slice(-9);
+    } else if (num.length === 9) {
+      num = '244' + num;
+    }
+
+    if (num.length < 11 || num.length > 15) return null;
+
     let out = 'https://wa.me/' + num;
     if (texto) out += '?text=' + encodeURIComponent(texto);
     return out;
@@ -431,9 +457,19 @@
   // ========== DESTAQUES (exclui categoria afiliado) ==========
   async function carregarDestaques() {
     if (!sb) return [];
+    const agora = new Date().toISOString();
+    const nomeProv = (GEO[provincia] && GEO[provincia].nome) || provincia;
+    const out = [];
+
+    function okLocal(p) {
+      const okProv = !p.provincia || p.provincia === 'TODAS' || p.provincia === provincia || p.provincia === nomeProv;
+      const okMun = !municipio || !p.municipio ||
+        String(p.municipio).toLowerCase().includes(String(municipio).toLowerCase());
+      return okProv && okMun;
+    }
+
+    // 1) Parceiros destaque
     try {
-      const agora = new Date().toISOString();
-      // Colunas explícitas — inclui imagem_url
       const COLS = 'id, nome, titulo, descricao, whatsapp, link_whatsapp, link_url, provincia, municipio, categoria, imagem_url, ativo, expira_em, created_at';
       let { data, error } = await sb
         .from('parceiros_destaque')
@@ -442,7 +478,6 @@
         .gt('expira_em', agora)
         .order('created_at', { ascending: false })
         .limit(20);
-      // Fallback se filtro expira_em ou colunas falharem
       if (error) {
         console.warn('destaques query:', error.message);
         const r2 = await sb
@@ -454,24 +489,55 @@
         data = r2.data;
         error = r2.error;
       }
-      if (error) throw error;
-      let list = (data || []).filter((p) => p.categoria !== 'afiliado' && aindaAtivo(p));
-
-      list = list.filter((p) => {
-        const okProv = !p.provincia || p.provincia === 'TODAS' || p.provincia === provincia ||
-          (GEO[provincia] && p.provincia === GEO[provincia].nome);
-        const okMun = !municipio || !p.municipio ||
-          String(p.municipio).toLowerCase().includes(municipio.toLowerCase());
-        const okCat = !activeFilter || !p.categoria || p.categoria === activeFilter ||
-          (activeFilter === 'luz_agua' && (p.categoria === 'luz_agua' || p.categoria === 'energia' || p.categoria === 'agua')) ||
-          (activeFilter === 'cesta' && (p.categoria === 'cesta' || p.categoria === 'docs' || p.categoria === 'preco'));
-        return okProv && okMun && okCat;
-      });
-      return list.slice(0, 2);
+      if (!error && data) {
+        (data || []).filter((p) => p.categoria !== 'afiliado' && aindaAtivo(p) && okLocal(p)).forEach((p) => {
+          out.push(Object.assign({}, p, { _tipo: 'parceiro' }));
+        });
+      }
     } catch (err) {
-      console.warn('Destaques indisponíveis', err);
-      return [];
+      console.warn('Destaques parceiros indisponíveis', err);
     }
+
+    // 2) Banners patrocinados (ex: Chakula Caseira) — também no carrossel
+    try {
+      let { data, error } = await sb
+        .from('banners_patrocinados')
+        .select('*')
+        .eq('ativo', true)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error) {
+        console.warn('banners carousel:', error.message);
+        data = [];
+      }
+      (data || []).filter((b) => aindaAtivo(b) && okLocal(b)).forEach((b) => {
+        out.push({
+          id: b.id,
+          nome: b.titulo || b.nome || 'Destaque',
+          titulo: b.titulo || b.nome,
+          descricao: b.descricao || b.subtitulo || '',
+          whatsapp: b.whatsapp || b.link_whatsapp,
+          link_whatsapp: b.link_whatsapp || b.whatsapp,
+          link_url: b.link_destino || b.link_url || '',
+          provincia: b.provincia,
+          municipio: b.municipio,
+          categoria: b.categoria || 'banner',
+          imagem_url: b.imagem_url,
+          ativo: b.ativo,
+          expira_em: b.expira_em,
+          created_at: b.created_at,
+          _tipo: 'banner'
+        });
+      });
+    } catch (err) {
+      console.warn('Banners no carrossel indisponíveis', err);
+    }
+
+    // Ordenar por data (mais recentes primeiro) e limitar
+    out.sort(function (a, b) {
+      return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+    });
+    return out.slice(0, 8);
   }
 
   // ========== AFILIADO (faixa de ação rápida) ==========
@@ -560,14 +626,21 @@
     if (link && link.indexOf('https://wa.me/') === 0 && link.indexOf('text=') === -1) {
       link += '?text=' + encodeURIComponent('Olá! Vi o vosso contacto no FacilitAngola.');
     }
+    if (!link && p.link_url && /^https?:\/\//i.test(p.link_url)) {
+      link = p.link_url;
+    }
     if (!link) {
       link = whatsappComercial('Olá! Vi um destaque local no FacilitAngola e gostaria de mais informação.');
     }
-    if (link && /wa\.me[^/]/i.test(link)) {
-      link = link.replace(/wa\.me(?!\/)/i, 'wa.me/');
-    }
+    // Garantir formato wa.me/NUMERO
+    const fixedWa = buildWhatsAppLink(link);
+    if (fixedWa && fixedWa.indexOf('https://wa.me/') === 0) link = fixedWa;
+
     const nome = p.nome || p.titulo || p.descricao || 'Parceiro local';
-    const cat = (p.categoria && p.categoria !== 'afiliado' && p.categoria !== 'destaque')
+    const isBanner = p._tipo === 'banner';
+    const tagLabel = isBanner ? 'Patrocinado' : 'Destaque Local';
+    const clickTable = isBanner ? 'banners' : 'parceiros';
+    const cat = (p.categoria && p.categoria !== 'afiliado' && p.categoria !== 'destaque' && p.categoria !== 'banner')
       ? p.categoria
       : '';
     const imgUrl = resolverImagemAnuncio(p);
@@ -576,11 +649,12 @@
          'loading="lazy" decoding="async" width="64" height="64" ' +
          'onerror="this.style.display=\'none\'">')
       : '<div class="destaque-avatar destaque-avatar-ph" aria-hidden="true">' + escapeHtml((nome || '?').charAt(0).toUpperCase()) + '</div>';
-    const btn = '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' + escapeHtml(p.id || '') + '">Contactar</a>';
+    const btn = '<a class="btn-destaque" href="' + escapeHtml(link) + '" target="_blank" rel="noopener" data-destaque-id="' +
+      escapeHtml(p.id || '') + '" data-click-table="' + clickTable + '">Contactar</a>';
     return (
       '<article class="destaque-card" data-destaque-id="' + escapeHtml(p.id || '') + '">' +
         '<div class="destaque-tags">' +
-          '<span class="tag">Destaque Local</span>' +
+          '<span class="tag">' + tagLabel + '</span>' +
           (cat ? '<span class="tag tag-cat">' + escapeHtml(cat) + '</span>' : '') +
         '</div>' +
         '<div class="destaque-row">' +
@@ -970,7 +1044,8 @@
     });
     container.querySelectorAll('.btn-destaque').forEach((a) => {
       a.addEventListener('click', () => {
-        registrarClique('parceiros', a.dataset.destaqueId);
+        const tabela = a.dataset.clickTable || 'parceiros';
+        registrarClique(tabela, a.dataset.destaqueId);
       });
     });
   }

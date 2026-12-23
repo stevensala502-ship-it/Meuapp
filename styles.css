@@ -1439,3 +1439,35 @@ html[data-theme="dark"] .empty strong {
 }
 html[data-theme="dark"] .carousel-dot { background: #475569; }
 html[data-theme="dark"] .carousel-dot.active { background: #f87171; }
+
+
+/* Motoristas — contraste modo escuro */
+.motorista-card {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  color: #0f172a;
+}
+.motorista-card strong {
+  color: #0f172a;
+}
+.motorista-card .muted {
+  color: #64748b;
+}
+html[data-theme="dark"] .motorista-card {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .motorista-card strong {
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .motorista-card .muted {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] #modal-motoristas .modal-content {
+  background: #1e293b;
+  color: #f8fafc;
+}
+html[data-theme="dark"] #modal-motoristas h2 {
+  color: #f8fafc !important;
+}
